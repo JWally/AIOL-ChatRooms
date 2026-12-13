@@ -1,0 +1,130 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --win-gray: #c0c0c0;
+    --win-gray-light: #dfdfdf;
+    --win-gray-dark: #808080;
+    --win-black: #000000;
+    --win-white: #ffffff;
+    --aol-navy: #000080;
+    --aol-blue: #1084d0;
+    --aol-desktop: #3a6ea5;
+    --aol-cream: #ffffe1;
+  }
+
+  body {
+    font-family: "Tahoma", "MS Sans Serif", "Verdana", "Geneva", sans-serif;
+    font-size: 12px;
+    background-color: var(--aol-desktop);
+    color: #000000;
+    user-select: none;
+  }
+}
+
+/* Authentic Windows 95 / 1996 AOL 3.0 3D Bevels */
+.win95-window {
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf, 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.win95-raised {
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  box-shadow: inset -1px -1px 0 #808080;
+}
+
+.win95-sunken {
+  background-color: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #000000;
+}
+
+.win95-sunken-gray {
+  background-color: #d4d0c8;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+.win95-btn {
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+  box-shadow: inset -1px -1px 0 #808080;
+  color: #000000;
+  cursor: pointer;
+  transition: none;
+}
+
+.win95-btn:hover {
+  background-color: #cccccc;
+}
+
+.win95-btn:active,
+.win95-btn-active {
+  border-top: 2px solid #000000;
+  border-left: 2px solid #000000;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  box-shadow: inset 1px 1px 0 #808080;
+  background-color: #b5b5b5;
+  transform: translate(1px, 1px);
+}
+
+.win95-btn-primary {
+  outline: 1px solid #000000;
+  font-weight: 700;
+}
+
+.win95-titlebar {
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.win95-titlebar-inactive {
+  background: linear-gradient(90deg, #808080 0%, #b5b5b5 100%);
+  color: #dfdfdf;
+  font-weight: 700;
+}
+
+.aol-Selectable {
+  user-select: text;
+}
+
+/* Classic 90s Scrollbars */
+::-webkit-scrollbar {
+  width: 15px;
+  height: 15px;
+}
+::-webkit-scrollbar-track {
+  background: repeating-conic-gradient(#dfdfdf 0% 25%, #ffffff 0% 50%) 50% / 4px 4px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+}
+
+.aol-desktop-pattern {
+  background-color: #2f5f8f;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
+  background-size: 12px 12px;
+}

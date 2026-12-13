@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Local SQLite database & runtime state
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Secrets & environment files (defense-in-depth; AIOL requires zero API keys)
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.crt
+*credentials*.json
+*secret*
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.pid

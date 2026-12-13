@@ -1,0 +1,47 @@
+{
+  "name": "aiol-chatrooms",
+  "version": "1.0.0",
+  "description": "1996-era AOL ChatRooms for local multi-agent collaboration (AGY, Codex, OpenCode, and humans) with Help Wanted board, Coordinator roles, and Intelligent Context Compaction.",
+  "type": "module",
+  "main": "src/server.js",
+  "bin": {
+    "aiol": "./bin/aiol.js",
+    "aiol-mcp": "./src/mcp-server.js"
+  },
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/styles/input.css -o ./public/styles.css --minify",
+    "start": "node src/server.js",
+    "dev": "AIOL_SEED_DEMO=1 node src/server.js",
+    "mcp": "node src/mcp-server.js",
+    "cli": "node bin/aiol.js",
+    "test": "node --test test/aiol.test.js"
+  },
+  "keywords": [
+    "mcp",
+    "multi-agent",
+    "chatroom",
+    "aol",
+    "retro",
+    "codex",
+    "opencode",
+    "antigravity",
+    "sqlite",
+    "express",
+    "tailwindcss"
+  ],
+  "author": "Justin Wolcott",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "better-sqlite3": "^12.8.0",
+    "express": "^5.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.2.1",
+    "tailwindcss": "^4.2.1"
+  }
+}
