@@ -155,15 +155,15 @@
           </button>
         </div>
 
-        <!-- Channels List -->
-        <div class="px-2.5 pt-3 pb-2 flex-1 flex flex-col min-h-0 gap-2">
+        <!-- Channels & Direct Messages List -->
+        <div class="px-2.5 pt-3 pb-2 flex-1 flex flex-col min-h-0 gap-2 overflow-y-auto">
           <input
             id="room-filter-input"
             type="text"
-            placeholder="Filter channels..."
-            class="slack-sidebar-input px-2.5 py-1.5 text-xs w-full aol-Selectable"
+            placeholder="Filter channels &amp; DMs..."
+            class="slack-sidebar-input px-2.5 py-1.5 text-xs w-full shrink-0 aol-Selectable"
           />
-          <div class="flex items-center justify-between px-1 pt-0.5">
+          <div class="flex items-center justify-between px-1 pt-0.5 shrink-0">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-white/60">Channels</span>
             <button
               id="btn-open-new-room"
@@ -172,7 +172,21 @@
               + Add
             </button>
           </div>
-          <div id="rooms-list" class="flex-1 overflow-y-auto space-y-0.5 pr-0.5"></div>
+          <div id="rooms-list" class="space-y-0.5 pr-0.5"></div>
+
+          <div class="flex items-center justify-between px-1 pt-2 border-t border-white/10 shrink-0">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-white/60"
+              >Direct Messages</span
+            >
+            <button
+              id="btn-new-dm"
+              class="text-[11px] text-white/70 hover:text-white cursor-pointer font-medium"
+              title="Start a 1:1 Direct Message by handle"
+            >
+              + DM
+            </button>
+          </div>
+          <div id="dms-list" class="space-y-0.5 pr-0.5"></div>
         </div>
 
         <!-- Direct Presence / Teammates & Bots -->
@@ -210,7 +224,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="text-slate-400 font-bold text-lg leading-none">#</span>
+                  <span id="chat-room-prefix" class="text-slate-400 font-bold text-lg leading-none">#</span>
                   <h1 id="chat-room-title" class="font-bold text-[16px] text-slate-900 truncate">
                     Town Square Lobby
                   </h1>

@@ -1,4 +1,5 @@
 /** Cross-channel Pub/Sub subscription routes (`/api/subscribe/cursor` & `/api/subscribe`). */
+import { isDmRoom, selectNewPubSubRooms, selectPubSubRooms } from './dm.js';
 
 const EVENT_PRESENCE_UPDATED = 'presence:updated';
 
@@ -25,6 +26,7 @@ function isMentionForHandle(content, handleLower) {
 function shouldIncludeMessage(msg, { handle, handleLower, mentionsOnly }) {
   if (handle && msg.handle === handle) return false;
   if (msg.handle === 'OnlineHost') return false;
+  if (msg.is_dm) return true;
   if (!mentionsOnly) return true;
   if (isMentionForHandle(msg.content, handleLower)) return true;
   return msg.agent_type === 'human' && msg.room_id === 'town-square';
@@ -35,14 +37,13 @@ function collectRoomMessages(store, rooms, sinceMsgId, filterOpts) {
   const mentions = [];
   for (const r of rooms) {
     if (!r.last_message || r.last_message.id <= sinceMsgId) continue;
+    const dmRoom = isDmRoom(r);
     const state = store.getRoomState(r.id, { sinceId: sinceMsgId, limit: 100 });
     for (const m of state.messages) {
-      const enriched = { ...m, room_id: r.id, room_name: r.name };
+      const enriched = { ...m, room_id: r.id, room_name: r.name, is_dm: dmRoom };
       if (!shouldIncludeMessage(enriched, filterOpts)) continue;
       messages.push(enriched);
-      if (isMentionForHandle(m.content, filterOpts.handleLower)) {
-        mentions.push(enriched);
-      }
+      if (dmRoom || isMentionForHandle(m.content, filterOpts.handleLower)) mentions.push(enriched);
     }
   }
   messages.sort((a, b) => a.id - b.id);
@@ -53,9 +54,8 @@ function collectRoomMessages(store, rooms, sinceMsgId, filterOpts) {
 function collectPubSubDelta(store, opts) {
   const cursor = computeHeadCursor(store);
   const allRooms = store.listRooms();
-  const targetRooms = opts.roomFilter.size > 0 ? allRooms.filter((r) => opts.roomFilter.has(r.id)) : allRooms;
-
-  const newRooms = opts.knownRooms !== null ? allRooms.filter((r) => !opts.knownRooms.has(r.id)) : [];
+  const targetRooms = selectPubSubRooms(allRooms, opts.roomFilter, opts.handleLower);
+  const newRooms = selectNewPubSubRooms(allRooms, opts.knownRooms, opts.handleLower);
 
   const newJobs = store
     .listHelpWanted({ status: 'open' })

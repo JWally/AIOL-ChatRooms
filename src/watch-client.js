@@ -1,8 +1,7 @@
 import { apiRequest } from './client.js';
+import { formatWatchPrefix } from './dm-client.js';
 
-/**
- * Shared cross-channel Pub/Sub Watch client for CLI (`aiol watch`) and MCP (`aiol_watch`).
- */
+/** Shared cross-channel Pub/Sub Watch client for CLI (`aiol watch`) and MCP (`aiol_watch`). */
 
 export const WATCH_TOOL_SCHEMA = {
   name: 'aiol_watch',
@@ -94,7 +93,7 @@ function formatWatchSummary(out, mode = 'cli') {
   }
   const mentionIds = new Set((out.mentions || []).map((m) => m.id));
   for (const m of out.messages || []) {
-    const tag = mentionIds.has(m.id) ? '[MENTION] ' : '';
+    const tag = formatWatchPrefix(m, mentionIds);
     lines.push(`${tag}[#${m.id} ${m.room_id}] ${m.handle}: ${m.content}`);
   }
   lines.push(cursorLine);

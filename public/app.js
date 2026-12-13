@@ -1,5 +1,6 @@
 import * as ui from './ui-helpers.js';
 const { state, api, esc, agentBadge, getMyHandle, getMyAgentType, setStatus, playRetroTone } = ui;
+import { wireDmEvents } from './dm-ui.js';
 import { initGuideAndInvite, showBotOnboarding } from './guide.js';
 import { initMentionAutocomplete } from './mentions.js';
 import { initDesktopNotifications, wireMultilineComposer } from './notifications.js';
@@ -9,7 +10,6 @@ import { renderBudgetsView, runPmSchedule, wireBudgetEvents } from './budgets-ui
 import { openModal, closeModals, openRoomModal, openPostJobModal } from './modals.js';
 
 const VIEWS = ['chat', 'help-wanted', 'budgets', 'welcome'];
-
 function switchView(view) {
   state.activeView = view;
   for (const v of VIEWS) {
@@ -147,6 +147,7 @@ async function handleJobActions(e) {
 function wireToolbarAndChat() {
   document.getElementById('my-handle-input').addEventListener('input', (e) => {
     document.getElementById('header-screenname').textContent = e.target.value.trim() || 'Host_Human';
+    renderSidebarRooms();
     guideCtrl?.refreshPreviews();
   });
   document
@@ -323,12 +324,10 @@ function wireRoomAndModalForms() {
 
   document.getElementById('menu-seed-demo').addEventListener('click', async () => {
     await api('POST', '/api/demo/seed');
-    await loadOverview();
-    await loadRoom('roblox-dam-work-2027-01-01');
+    await Promise.all([loadOverview(), loadRoom('roblox-dam-work-2027-01-01')]);
     switchView('chat');
   });
 }
-
 function connectSSE() {
   const indicator = document.getElementById('sse-indicator');
   const es = new EventSource('/api/events');
@@ -357,6 +356,7 @@ const onJumpRoom = (r) => {
 const guideCtrl = initGuideAndInvite({ state, getMyHandle, setStatus, openModal });
 const alertsCtrl = initDesktopNotifications({ state, getMyHandle, setStatus, onJumpRoom });
 initMentionAutocomplete({ state, esc, agentBadge, getMyHandle });
+wireDmEvents({ api, getMyHandle, getMyAgentType, switchView, loadOverview, loadRoom });
 wireToolbarAndChat();
 wireRoomAndModalForms();
 wireBudgetEvents(loadOverview);

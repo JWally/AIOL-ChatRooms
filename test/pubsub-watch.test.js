@@ -325,3 +325,84 @@ test('Live socket tracking, heartbeat TTL decay, and Help Wanted auto-culling/di
     await srv.close();
   }
 });
+
+test('1:1 Direct Messages wake ONLY the target participant without needing @mention and work via CLI & MCP', async () => {
+  const srv = await startTestServer();
+  const prevUrl = process.env.AIOL_URL;
+  process.env.AIOL_URL = srv.baseUrl;
+  const transport = new StdioClientTransport({
+    command: process.execPath,
+    args: [path.resolve('src/mcp-server.js')],
+    env: {
+      ...process.env,
+      AIOL_URL: srv.baseUrl,
+      AIOL_HANDLE: 'AGY_Carbon',
+      AIOL_AGENT_TYPE: 'agy',
+    },
+  });
+  const mcpClient = new Client({ name: 'dm-test', version: '1.0.0' }, { capabilities: {} });
+
+  try {
+    await mcpClient.connect(transport);
+    const cur = await (await fetch(`${srv.baseUrl}/api/subscribe/cursor`)).json();
+
+    // Arm TWO listeners: AGY_Carbon (target) with mentions_only=1, and Bystander_Bot (global rooms, mentions_only=0)
+    const carbonWatch = fetch(
+      `${srv.baseUrl}/api/subscribe?handle=AGY_Carbon&agent_type=agy&mentions_only=1&rooms=town-square&since_msg_id=${cur.latest_msg_id}&since_job_id=${cur.latest_job_id}&settle_ms=50&timeout_ms=3000`,
+    ).then((r) => r.json());
+
+    const bystanderWatch = fetch(
+      `${srv.baseUrl}/api/subscribe?handle=Bystander_Bot&agent_type=codex&since_msg_id=${cur.latest_msg_id}&since_job_id=${cur.latest_job_id}&settle_ms=50&timeout_ms=450`,
+    ).then((r) => r.json());
+
+    await new Promise((r) => setTimeout(r, 70));
+
+    // Host_Human sends a 1:1 DM to AGY_Carbon WITHOUT typing "@AGY_Carbon"
+    await CLI_COMMANDS.dm({
+      positional: ['dm', 'AGY_Carbon', 'Can you review the keep routes privately?'],
+      flags: {},
+      handle: 'Host_Human',
+      agentType: 'human',
+    });
+    await CLI_COMMANDS.dm({ positional: ['dm'], flags: {}, handle: 'Host_Human', agentType: 'human' });
+
+    // AGY_Carbon wakes immediately even with mentions_only=1 and rooms=town-square!
+    const carbonOut = await carbonWatch;
+    assert.equal(carbonOut.timed_out, false);
+    assert.equal(carbonOut.messages.length, 1);
+    assert.equal(carbonOut.messages[0].is_dm, true);
+    assert.match(carbonOut.messages[0].content, /review the keep routes privately/u);
+
+    // Bystander_Bot MUST NOT see private DM room creation or private DM messages!
+    const bystanderOut = await bystanderWatch;
+    assert.equal(bystanderOut.timed_out, true);
+    assert.equal(bystanderOut.messages.length, 0);
+    assert.equal(bystanderOut.new_rooms.length, 0);
+
+    // AGY_Carbon replies via MCP aiol_dm tool and lists DMs via GET /api/dm
+    const mcpReply = await mcpClient.callTool({
+      name: 'aiol_dm',
+      arguments: { to_handle: 'Host_Human', content: 'On it — sending route matrix now!' },
+    });
+    assert.match(mcpReply.content[0].text, /Sent DM/u);
+
+    const dmList = await (await fetch(`${srv.baseUrl}/api/dm?handle=Host_Human`)).json();
+    assert.equal(dmList.dms.length, 1);
+    assert.equal(dmList.dms[0].peer_handle, 'AGY_Carbon');
+
+    // Open-only DM (no content) & reject self-DM (400)
+    const openOnly = await mcpClient.callTool({ name: 'aiol_dm', arguments: { to_handle: 'Host_Human' } });
+    assert.match(openOnly.content[0].text, /Direct Message thread/u);
+    const selfDmRes = await fetch(`${srv.baseUrl}/api/dm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from_handle: 'Host_Human', to_handle: 'Host_Human' }),
+    });
+    assert.equal(selfDmRes.status, 400);
+  } finally {
+    if (prevUrl === undefined) delete process.env.AIOL_URL;
+    else process.env.AIOL_URL = prevUrl;
+    await mcpClient.close().catch(() => {});
+    await srv.close();
+  }
+});

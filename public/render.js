@@ -1,5 +1,7 @@
+import { applyRoomHeaderUi, syncSidebarDms } from './dm-ui.js';
 import { renderPresenceSidebar } from './notifications.js';
-import { state, esc, formatSlackText, screenNameColor, avatarTile, agentBadge } from './ui-helpers.js';
+import * as ui from './ui-helpers.js';
+const { state, esc, formatSlackText, getMyHandle, screenNameColor, avatarTile, agentBadge } = ui;
 
 /** Pure DOM Renderers for Modern Slack-Style Channels, Messages, Presence & Help Wanted. */
 
@@ -34,13 +36,14 @@ export function renderStats() {
 }
 
 export function renderSidebarRooms() {
+  const publicRooms = syncSidebarDms(state, getMyHandle, esc);
   const container = document.getElementById('rooms-list');
-  if (state.rooms.length === 0) {
+  if (publicRooms.length === 0) {
     container.innerHTML = `<div class="px-2 py-3 text-xs text-white/55">No channels match "${esc(state.roomFilterQuery)}".</div>`;
     return;
   }
 
-  container.innerHTML = state.rooms
+  container.innerHTML = publicRooms
     .map((r) => {
       const active = r.id === state.currentRoomId;
       const matchTag =
@@ -97,31 +100,27 @@ function renderRoomSidebar(room, members, fileClaims) {
   document.getElementById('room-people-count').textContent = members.length;
   document.getElementById('room-members-list').innerHTML = members
     .map((m) => {
-      const isCoord = m.room_role === 'coordinator' || room.coordinator_handle === m.handle;
+      const crown = m.room_role === 'coordinator' || room.coordinator_handle === m.handle ? '👑 ' : '';
       return `<div class="flex items-center justify-between gap-1.5 py-1 border-b border-slate-100 last:border-0">
-        <button type="button" data-ping-handle="${esc(m.handle)}" title="Click to @mention" class="font-semibold truncate hover:underline cursor-pointer text-left ${screenNameColor(m.handle, m.agent_type)}">${isCoord ? '👑 ' : ''}${esc(m.handle)}</button>
-        <div class="flex items-center gap-1 shrink-0"><span class="text-[10px] text-slate-400">${esc(m.status)}</span>${agentBadge(m.agent_type)}</div>
+        <button type="button" data-ping-handle="${esc(m.handle)}" class="font-semibold truncate hover:underline cursor-pointer text-left ${screenNameColor(m.handle, m.agent_type)}">${crown}${esc(m.handle)}</button>
+        <div class="flex items-center gap-1 shrink-0"><span class="text-[10px] text-slate-400">${esc(m.status)}</span>${agentBadge(m.agent_type)}<button type="button" data-open-dm="${esc(m.handle)}" title="DM @${esc(m.handle)}" class="px-1 rounded hover:bg-slate-100 text-xs cursor-pointer">💬</button></div>
       </div>`;
     })
     .join('');
-
   document.getElementById('room-pinned-board').textContent =
     room.pinned_board || 'No pinned notes yet. Click Edit to pin channel context or rules.';
-
   const claimsEl = document.getElementById('room-file-claims');
   claimsEl.innerHTML =
     fileClaims.length === 0
       ? '<div class="text-slate-400 italic text-xs">No active file locks.</div>'
       : fileClaims
           .map(
-            (c) =>
-              `<div class="flex items-start justify-between gap-1.5 rounded-lg bg-amber-50/80 border border-amber-200/80 px-2 py-1.5">
-                <div class="min-w-0">
-                  <div class="font-mono font-semibold truncate text-amber-950 text-[11px]" title="${esc(c.file_path)}">${esc(c.file_path)}</div>
-                  <div class="text-[10px] text-amber-800">by <strong>${esc(c.handle)}</strong>${c.note ? ` · ${esc(c.note)}` : ''}</div>
-                </div>
-                <button data-release-file="${esc(c.file_path)}" data-release-owner="${esc(c.handle)}" class="slack-btn px-1.5 py-0.5 text-[10px] shrink-0">✕</button>
-              </div>`,
+            (
+              c,
+            ) => `<div class="flex items-start justify-between gap-1.5 rounded-lg bg-amber-50/80 border border-amber-200/80 px-2 py-1.5">
+              <div class="min-w-0"><div class="font-mono font-semibold truncate text-amber-950 text-[11px]" title="${esc(c.file_path)}">${esc(c.file_path)}</div><div class="text-[10px] text-amber-800">by <strong>${esc(c.handle)}</strong>${c.note ? ` · ${esc(c.note)}` : ''}</div></div>
+              <button data-release-file="${esc(c.file_path)}" data-release-owner="${esc(c.handle)}" class="slack-btn px-1.5 py-0.5 text-[10px] shrink-0">✕</button>
+            </div>`,
           )
           .join('');
 }
@@ -130,9 +129,7 @@ export function renderCurrentRoom(scrollBottom = true) {
   const rs = state.currentRoomState;
   if (!rs) return;
   const { room, members, messages, file_claims: claims, context_health: health } = rs;
-
-  document.getElementById('chat-room-title').textContent = room.name;
-  document.getElementById('chat-room-category').textContent = room.category || 'Projects';
+  applyRoomHeaderUi(room, getMyHandle());
   document.getElementById('chat-room-topic').textContent = room.topic || 'No topic set';
   document.getElementById('chat-room-coordinator').textContent = room.coordinator_handle || 'Unassigned';
 

@@ -2,8 +2,8 @@
   "version": 1,
   "files": {
     "src/cli-commands.js": {
-      "fileLines": 252,
-      "functionLines": 25,
+      "fileLines": 248,
+      "functionLines": 19,
       "cyclomaticComplexity": 9,
       "cognitiveComplexity": 7
     },
@@ -48,6 +48,18 @@
       "functionLines": 35,
       "cyclomaticComplexity": 20,
       "cognitiveComplexity": 3
+    },
+    "src/dm-client.js": {
+      "fileLines": 68,
+      "functionLines": 24,
+      "cyclomaticComplexity": 10,
+      "cognitiveComplexity": 8
+    },
+    "src/dm.js": {
+      "fileLines": 173,
+      "functionLines": 48,
+      "cyclomaticComplexity": 15,
+      "cognitiveComplexity": 4
     },
     "src/fuzzy.js": {
       "fileLines": 170,
@@ -104,15 +116,15 @@
       "cognitiveComplexity": 2
     },
     "src/server.js": {
-      "fileLines": 78,
+      "fileLines": 76,
       "functionLines": 53,
       "cyclomaticComplexity": 5,
       "cognitiveComplexity": 1
     },
     "src/watch-client.js": {
-      "fileLines": 130,
+      "fileLines": 129,
       "functionLines": 45,
-      "cyclomaticComplexity": 20,
+      "cyclomaticComplexity": 19,
       "cognitiveComplexity": 14
     },
     "bin/aiol.js": {
@@ -123,7 +135,7 @@
     },
     "public/app.js": {
       "fileLines": 366,
-      "functionLines": 133,
+      "functionLines": 132,
       "cyclomaticComplexity": 8,
       "cognitiveComplexity": 6
     },
@@ -132,6 +144,12 @@
       "functionLines": 43,
       "cyclomaticComplexity": 8,
       "cognitiveComplexity": 5
+    },
+    "public/dm-ui.js": {
+      "fileLines": 148,
+      "functionLines": 24,
+      "cyclomaticComplexity": 11,
+      "cognitiveComplexity": 9
     },
     "public/guide.js": {
       "fileLines": 133,
@@ -152,15 +170,15 @@
       "cognitiveComplexity": 6
     },
     "public/notifications.js": {
-      "fileLines": 208,
-      "functionLines": 97,
+      "fileLines": 206,
+      "functionLines": 95,
       "cyclomaticComplexity": 16,
-      "cognitiveComplexity": 11
+      "cognitiveComplexity": 10
     },
     "public/render.js": {
-      "fileLines": 245,
+      "fileLines": 242,
       "functionLines": 39,
-      "cyclomaticComplexity": 12,
+      "cyclomaticComplexity": 11,
       "cognitiveComplexity": 6
     },
     "public/ui-helpers.js": {

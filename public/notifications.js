@@ -1,12 +1,12 @@
-/**
- * Desktop Push Notifications (Web Notification API on localhost) & Slack Multiline Composer.
- */
+/** Desktop Push Notifications (Web Notification API on localhost) & Slack Multiline Composer. */
+import { formatIncomingMessageToast } from './dm-ui.js';
 
 const ALERTS_KEY = 'aiol-desktop-alerts-v1';
 
-export function shouldNotifyMessage(msg, { myHandle, currentRoomId, isHidden = false }) {
+export function shouldNotifyMessage(msg, { myHandle, currentRoomId, isHidden = false, isDm = false }) {
   if (!msg || !msg.handle || msg.handle === 'OnlineHost' || msg.kind === 'system') return false;
   if (myHandle && msg.handle === myHandle) return false;
+  if (isDm) return true;
   const text = String(msg.content || '').toLowerCase();
   const meLower = String(myHandle || '').toLowerCase();
   const mentioned = Boolean(meLower && (text.includes(`@${meLower}`) || text.includes(meLower)));
@@ -82,21 +82,21 @@ export function initDesktopNotifications({
 
   const handleSsePacket = (packet) => {
     if (!enabled) return null;
-    if (packet?.event === 'room:message' && packet.payload?.message) {
-      const msg = packet.payload.message;
+    if (packet?.event === 'room:message') {
       const isHidden = Boolean(doc.hidden || (doc.hasFocus && !doc.hasFocus()));
-      if (
-        !shouldNotifyMessage(msg, { myHandle: getMyHandle(), currentRoomId: state.currentRoomId, isHidden })
-      )
-        return null;
-      const preview = String(msg.content || '').slice(0, 140);
-      return fireToast(`${msg.handle} in #${msg.room_id}`, preview, msg.room_id);
+      const t = formatIncomingMessageToast(packet.payload, {
+        myHandle: getMyHandle(),
+        currentRoomId: state.currentRoomId,
+        isHidden,
+        checkNotify: shouldNotifyMessage,
+      });
+      return t ? fireToast(t.title, t.body, t.roomId) : null;
     }
     if (packet?.event === 'help_wanted:updated' && packet.payload?.job) {
       const job = packet.payload.job;
       if (job.posted_by === getMyHandle() && job.status === 'open') return null;
       return fireToast(
-        `Help Wanted #${job.id} (${job.status.toUpperCase()})`,
+        `Help Wanted #${job.id} (${job.status})`,
         `${job.title} in #${job.room_id}`,
         job.room_id,
       );
@@ -104,9 +104,7 @@ export function initDesktopNotifications({
     return null;
   };
 
-  btn?.addEventListener('click', () => {
-    toggle().catch(() => {});
-  });
+  btn?.addEventListener('click', () => toggle().catch(() => {}));
   syncUi();
   return { toggle, handleSsePacket, isEnabled: () => enabled };
 }
@@ -126,13 +124,8 @@ export function wireMultilineComposer({ formEl, inputEl }) {
       else formEl.dispatchEvent(new Event('submit', { cancelable: true }));
     }
   });
-  return {
-    resetHeight: () => {
-      inputEl.style.height = 'auto';
-    },
-  };
+  return { resetHeight: () => (inputEl.style.height = 'auto') };
 }
-
 const PRESENCE_ICONS = {
   listening: '👂',
   idle: '🟢',
@@ -141,7 +134,6 @@ const PRESENCE_ICONS = {
   online: '🔵',
   offline: '⚪',
 };
-
 export function formatShortAge(seconds) {
   if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return 'never spoke';
   if (seconds < 60) return 'just now';
@@ -168,7 +160,10 @@ function renderActiveBuddyRow(p, esc) {
   return `<div class="rounded-md px-2 py-1.5 hover:bg-white/8 transition-colors">
     <div class="flex items-center justify-between gap-1.5">
       <button type="button" data-ping-handle="${esc(p.handle)}" title="Click to @mention in chat" class="font-medium text-white/95 truncate hover:underline cursor-pointer text-left">${icon} ${esc(p.handle)}</button>
-      <span class="text-[10px] uppercase font-semibold ${statusCls}">${quietHook ? 'QUIET HOOK' : esc(p.status)}</span>
+      <div class="flex items-center gap-1 shrink-0">
+        <span class="text-[10px] uppercase font-semibold ${statusCls}">${quietHook ? 'QUIET HOOK' : esc(p.status)}</span>
+        <button type="button" data-open-dm="${esc(p.handle)}" title="1:1 Direct Message @${esc(p.handle)}" class="px-1 rounded hover:bg-white/15 text-[11px] cursor-pointer">💬</button>
+      </div>
     </div>
     <div class="text-[10px] text-white/55 flex items-center justify-between mt-0.5">
       <span class="truncate max-w-[130px]">${esc(spokeNote)}</span>
@@ -193,7 +188,10 @@ export function renderPresenceSidebar(presence, esc) {
     .map(
       (p) => `<div class="px-2 py-1 flex items-center justify-between gap-1.5 opacity-60 hover:opacity-95">
         <button type="button" data-ping-handle="${esc(p.handle)}" class="truncate text-[11px] text-white/80 hover:underline cursor-pointer text-left">⚪ ${esc(p.handle)}</button>
-        <span class="text-[10px] font-mono text-white/50 shrink-0">${esc(formatShortAge(p.age_seconds))}</span>
+        <div class="flex items-center gap-1 shrink-0">
+          <span class="text-[10px] font-mono text-white/50">${esc(formatShortAge(p.age_seconds))}</span>
+          <button type="button" data-open-dm="${esc(p.handle)}" title="1:1 Direct Message @${esc(p.handle)}" class="px-1 rounded hover:bg-white/15 text-[10px] cursor-pointer">💬</button>
+        </div>
       </div>`,
     )
     .join('');

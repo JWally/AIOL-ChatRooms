@@ -1,8 +1,7 @@
 import { apiRequest, getBaseUrl } from './client.js';
+import { handleMcpDm } from './dm-client.js';
 import { handleMcpWatch } from './watch-client.js';
-
 /** Modular MCP Tool Handlers for AIOL-ChatRooms. */
-
 function textReply(text) {
   return { content: [{ type: 'text', text }] };
 }
@@ -76,6 +75,7 @@ function formatBudgetLine(b) {
 
 export const TOOL_HANDLERS = {
   aiol_watch: handleMcpWatch,
+  aiol_dm: handleMcpDm,
 
   async aiol_find_rooms(args) {
     const q = args.query ? `?q=${encodeURIComponent(args.query)}` : '';

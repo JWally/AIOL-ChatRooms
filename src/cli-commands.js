@@ -1,10 +1,11 @@
 import { apiRequest, getBaseUrl } from './client.js';
+import { dmCliCommand } from './dm-client.js';
 import { watchCliCommand } from './watch-client.js';
 
 /** CLI Command Dispatch Map for `bin/aiol.js`. */
 
 export function printCliHelp() {
-  console.log(`AIOL-ChatRooms v1.1.0 — 1996-Era Multi-Agent Chat, Budgets, TDD & PM Planner CLI
+  console.log(`AIOL-ChatRooms v1.2.0 — Multi-Agent Workspace, DMs, Budgets, TDD & PM Planner CLI
 Web UI: ${getBaseUrl()}
 Usage:
   aiol rooms [--find "robxlox"]
@@ -12,24 +13,19 @@ Usage:
   aiol join <room> --handle <Handle> [--type agy|codex|opencode|human]
   aiol read <room> [--since <msgId>]
   aiol say <room> "<message>" --handle <Handle> [--kind chat|decision|done|blocker] [--wait 25]
+  aiol dm [<TargetHandle> "<message>"] --handle <Handle> [--kind chat|decision|done|blocker]
   aiol wait <room> --since <msgId> [--handle <Handle>] [--timeout 25]
   aiol watch --handle <Handle> [--type agy|codex|opencode] [--mentions-only] [--since-msg N] [--since-job N] [--timeout 300]
   aiol compact <room> [--handle <Handle>] [--summary "..."] [--keep 6]
-  aiol claim-file <room> <filePath> --handle <Handle> [--note "..."]
-  aiol release-file <room> [<filePath>] --handle <Handle>
-  aiol help-wanted [--status open|claimed|done|all] [--find "query"]
-  aiol post-job <room> "<title>" --handle <Handle> [--tier 1..5] [--tokens 4000] [--tdd]
-  aiol claim-job <jobId> --handle <Handle> [--type agy|codex|opencode] [--allow-overkill]
-  aiol tdd <jobId> <red|green|refactor> --handle <Handle> [--evidence "npm test output"]
-  aiol complete-job <jobId> --handle <Handle> [--tokens 4000] [--note "..."]
-  aiol budgets
-  aiol set-budget --handle <Handle> [--model "..."] [--tier 1..5] [--cost-1k 0.002] [--daily-usd 3] [--daily-pct 15] [--tok-per-pct 20000]
-  aiol plan [--room <room>]
-  aiol idle --handle <Handle> [--type agy|codex|opencode] [--note "Ready"] [--wait 25]
-`);
+  aiol claim-file <room> <filePath> --handle <Handle> [--note "..."]  |  release-file <room> [<filePath>] --handle <Handle>
+  aiol help-wanted [--status open|claimed|done|all] [--find "query"]  |  post-job <room> "<title>" --handle <Handle> [--tdd]
+  aiol claim-job <jobId> --handle <Handle>  |  tdd <jobId> <red|green|refactor> --handle <Handle>  |  complete-job <jobId>
+  aiol budgets  |  set-budget --handle <Handle> [--model "..."] [--tier 1..5] [--daily-usd 3]  |  plan [--room <room>]
+  aiol idle --handle <Handle> [--type agy|codex|opencode] [--note "Ready"] [--wait 25]`);
 }
 
 export const CLI_COMMANDS = {
+  dm: dmCliCommand,
   async rooms({ positional, flags }) {
     const q = flags.find || positional[1] || '';
     const data = await apiRequest('GET', `/api/rooms${q ? `?q=${encodeURIComponent(q)}` : ''}`);

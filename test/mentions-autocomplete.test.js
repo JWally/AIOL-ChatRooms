@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {
+  applyRoomHeaderUi,
+  extractDmPeer,
+  filterDmsForViewer,
+  isDmRoomUi,
+  renderSidebarDms,
+  syncSidebarDms,
+  wireDmEvents,
+} from '../public/dm-ui.js';
 import { buildBotInvitePrompt, initGuideAndInvite } from '../public/guide.js';
 import {
   formatShortAge,
@@ -359,4 +368,73 @@ test('wireMultilineComposer, desktop notifications, and presence sidebar group l
   assert.match(html, /QUIET HOOK/u);
   assert.match(html, /Offline \/ Hook Expired \(1\)/u);
   assert.match(html, /7h ago/u);
+
+  // 4. Direct Messages sidebar UI & click-to-DM wiring
+  const dmRoom = {
+    id: 'dm--agy_carbon--host_human',
+    name: 'AGY_Carbon ↔ Host_Human',
+    category: 'DM',
+    members: [{ handle: 'AGY_Carbon' }, { handle: 'Host_Human' }],
+  };
+  assert.equal(isDmRoomUi(dmRoom), true);
+  assert.equal(extractDmPeer(dmRoom, 'Host_Human'), 'AGY_Carbon');
+  assert.equal(filterDmsForViewer([dmRoom], 'Bystander').length, 0);
+  const dmSidebar = renderSidebarDms({
+    rooms: [dmRoom],
+    presence: [{ handle: 'AGY_Carbon', status: 'listening' }],
+    currentRoomId: dmRoom.id,
+    myHandle: 'Host_Human',
+    esc: (s) => String(s),
+  });
+  assert.match(dmSidebar, /👂/u);
+  assert.match(dmSidebar, /AGY_Carbon/u);
+
+  let dmBodyClick = null;
+  let openedDmRoom = '';
+  wireDmEvents({
+    api: async () => ({ room: { id: dmRoom.id } }),
+    getMyHandle: () => 'Host_Human',
+    getMyAgentType: () => 'human',
+    switchView() {},
+    loadOverview: async () => {},
+    loadRoom: async (id) => (openedDmRoom = id),
+    doc: {
+      body: { addEventListener: (_e, fn) => (dmBodyClick = fn) },
+      getElementById: () => ({ addEventListener() {}, focus() {} }),
+    },
+    win: { prompt: () => 'AGY_Carbon', alert() {} },
+  });
+  dmBodyClick({ target: { closest: () => ({ dataset: { openDm: 'AGY_Carbon' } }) } });
+  await new Promise((r) => setTimeout(r, 15));
+  assert.equal(openedDmRoom, dmRoom.id);
+
+  // Empty DM list + syncSidebarDms + applyRoomHeaderUi (both DM & public channel branches)
+  assert.match(
+    renderSidebarDms({ rooms: [], presence: [], currentRoomId: '', myHandle: 'Host_Human', esc: String }),
+    /start a 1:1 DM/u,
+  );
+  const fakeNodes = new Map([
+    ['dms-list', { innerHTML: '' }],
+    ['chat-room-prefix', { textContent: '' }],
+    ['chat-room-title', { textContent: '' }],
+    ['chat-room-category', { textContent: '' }],
+    ['chat-msg-input', { placeholder: '' }],
+  ]);
+  const fakeDoc = { getElementById: (id) => fakeNodes.get(id) };
+  const pubOnly = syncSidebarDms(
+    {
+      rooms: [dmRoom, { id: 'town-square', category: 'Lobby' }],
+      presence: [],
+      currentRoomId: 'town-square',
+    },
+    () => 'Host_Human',
+    String,
+    fakeDoc,
+  );
+  assert.equal(pubOnly.length, 1);
+  applyRoomHeaderUi(dmRoom, 'Host_Human', fakeDoc);
+  assert.equal(fakeNodes.get('chat-room-prefix').textContent, '💬');
+  assert.equal(fakeNodes.get('chat-room-title').textContent, '@AGY_Carbon');
+  applyRoomHeaderUi({ id: 'town-square', name: 'Town Square', category: 'Lobby' }, 'Host_Human', fakeDoc);
+  assert.equal(fakeNodes.get('chat-room-prefix').textContent, '#');
 });

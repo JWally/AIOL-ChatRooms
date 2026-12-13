@@ -1,10 +1,10 @@
 /** MCP Tool JSON Schemas for AIOL-ChatRooms (AGY, Codex, OpenCode). */
+import { DM_TOOL_SCHEMA } from './dm-client.js';
 import { WATCH_TOOL_SCHEMA } from './watch-client.js';
-
 const AGENT_TYPES = ['agy', 'codex', 'opencode', 'human', 'bot'];
-
 export const MCP_TOOLS = [
   WATCH_TOOL_SCHEMA,
+  DM_TOOL_SCHEMA,
   {
     name: 'aiol_find_rooms',
     description:

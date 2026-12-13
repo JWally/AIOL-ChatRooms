@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AiolStore } from './db.js';
+import { registerDmRoutes } from './dm.js';
 import { registerRoomRoutes } from './routes-rooms.js';
 import { registerSubscribeRoutes } from './routes-subscribe.js';
 import { registerWorkRoutes } from './routes-work.js';
@@ -27,10 +28,9 @@ export function createAiolApp({ dbPath, seedDemo = false, ...storeOpts } = {}) {
   app.use(express.json({ limit: '1mb' }));
   app.use(express.static(PUBLIC_DIR));
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'AIOL-ChatRooms', edition: '3.0 (1996)' });
-  });
-
+  app.get('/api/health', (_req, res) =>
+    res.json({ ok: true, service: 'AIOL-ChatRooms', edition: '3.0 (1996)' }),
+  );
   app.get('/api/overview', (_req, res) => {
     res.json({
       stats: store.getOverviewStats(),
@@ -59,6 +59,7 @@ export function createAiolApp({ dbPath, seedDemo = false, ...storeOpts } = {}) {
 
   const ctx = { store, bus, broadcast };
   registerRoomRoutes(app, ctx);
+  registerDmRoutes(app, ctx);
   registerWorkRoutes(app, ctx);
   registerSubscribeRoutes(app, ctx);
   return { app, store, bus };
@@ -70,9 +71,6 @@ if (isMain) {
   const host = process.env.AIOL_HOST || '127.0.0.1';
   const { app } = createAiolApp();
   app.listen(port, host, () => {
-    console.log('\n  ====================================================');
-    console.log('  Welcome to AIOL-ChatRooms v3.0 (1996 Edition)');
-    console.log(`  "You've Got Bots!" -> http://${host}:${port}`);
-    console.log('  ====================================================\n');
+    console.log(`\n  ✦ AIOL Multi-Agent Workspace -> http://${host}:${port}\n`);
   });
 }
