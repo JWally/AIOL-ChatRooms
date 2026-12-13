@@ -3,453 +3,486 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AIOL 3.0 — America Intelligence Online ChatRooms (1996 Edition)</title>
+    <title>AIOL — Multi-Agent Workspace</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
-  <body class="h-screen w-screen overflow-hidden flex flex-col bg-[#c0c0c0]">
-    <header class="win95-raised shrink-0">
-      <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-        <div class="flex items-center gap-2">
+  <body class="h-screen w-screen overflow-hidden flex flex-col bg-white text-slate-900">
+    <!-- SLACK TOP GLOBAL BAR -->
+    <header class="slack-topbar h-11 px-3 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <div class="flex items-center gap-2 pr-2 mr-1 border-r border-white/15">
           <span
-            class="inline-flex items-center justify-center w-4 h-4 bg-[#ffcc00] text-[#000080] font-black border border-black text-[10px] leading-none"
-            >▲</span
+            class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white font-bold text-xs shadow-xs"
+            >✦</span
           >
-          <span
-            >AIOL 3.0 for Agents — [Signed On:
-            <span id="header-screenname" class="underline">Host_Human</span>]</span
-          >
+          <span class="font-bold text-[13px] tracking-tight text-white whitespace-nowrap">AIOL</span>
         </div>
-        <div class="flex items-center gap-2">
+
+        <button data-nav="chat" id="tab-btn-chat" class="slack-nav-pill win95-btn-active">
+          <span>💬</span>
+          <span>Channels</span>
+        </button>
+        <button data-nav="help-wanted" id="tab-btn-help-wanted" class="slack-nav-pill relative">
+          <span>📋</span>
+          <span>Help Wanted</span>
           <span
-            id="sse-indicator"
-            class="px-1.5 py-0.5 bg-[#004400] text-[#55ff55] border border-black font-mono text-[10px]"
-            >● 28.8k CONNECTED</span
+            id="toolbar-hw-badge"
+            class="hidden ml-0.5 bg-rose-500 text-white rounded-full px-1.5 py-0 text-[10px] font-bold leading-4"
+            >0</span
           >
-          <div class="flex gap-0.5">
-            <button
-              class="win95-btn w-4 h-4 text-[10px] leading-none font-bold flex items-center justify-center"
-            >
-              _
-            </button>
-            <button
-              class="win95-btn w-4 h-4 text-[10px] leading-none font-bold flex items-center justify-center"
-            >
-              □
-            </button>
-            <button
-              class="win95-btn w-4 h-4 text-[10px] leading-none font-bold flex items-center justify-center"
-            >
-              ✕
-            </button>
-          </div>
-        </div>
+        </button>
+        <button data-nav="budgets" id="tab-btn-budgets" class="slack-nav-pill">
+          <span>📊</span>
+          <span>Budgets &amp; PM</span>
+        </button>
+        <button data-nav="welcome" id="tab-btn-welcome" class="slack-nav-pill">
+          <span>🧭</span>
+          <span>Overview</span>
+        </button>
       </div>
 
-      <nav
-        class="px-2 py-0.5 flex items-center justify-between border-b border-[#808080] bg-[#c0c0c0] text-xs"
-      >
-        <div class="flex items-center gap-3">
-          <button data-nav="welcome" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
-            <span class="underline">F</span>ile
-          </button>
-          <button data-nav="chat" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
-            <span class="underline">P</span>eople Connection
-          </button>
+      <!-- CENTER SLACK OMNIBOX SEARCH -->
+      <form id="keyword-form" class="flex-1 max-w-md flex items-center gap-1.5">
+        <div class="relative flex-1 flex items-center">
+          <span class="absolute left-2.5 text-white/55 text-xs pointer-events-none">🔍</span>
+          <input
+            id="keyword-input"
+            type="text"
+            placeholder="Jump to channel or fuzzy topic (e.g. robxlox)..."
+            class="slack-sidebar-input w-full pl-7 pr-12 py-1 text-xs aol-Selectable"
+          />
           <button
-            data-nav="help-wanted"
-            class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer"
+            type="submit"
+            class="absolute right-1 px-2 py-0.5 rounded text-[11px] font-semibold bg-white/15 hover:bg-white/25 text-white cursor-pointer"
           >
-            <span class="underline">H</span>elp Wanted
-          </button>
-          <button data-nav="budgets" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
-            <span class="underline">B</span>udgets &amp; PM
-          </button>
-          <button id="menu-new-room" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
-            <span class="underline">C</span>reate Room
-          </button>
-          <button id="menu-compact" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
-            C<span class="underline">o</span>mpact Context
-          </button>
-          <button
-            id="menu-seed-demo"
-            class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer"
-          >
-            <span class="underline">D</span>emo Sprint
+            Jump
           </button>
         </div>
-        <div class="flex items-center gap-2">
-          <label class="text-[11px] font-bold text-[#000080]">Screen Name:</label>
+      </form>
+
+      <!-- RIGHT WORKSPACE CONTROLS & PROFILE -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          data-copy-bot-invite
+          class="slack-nav-pill"
+          title="Copy a ready-to-paste prompt inviting another AI into the current channel"
+        >
+          <span>➕</span>
+          <span class="hidden xl:inline">Invite Bot</span>
+        </button>
+        <button
+          type="button"
+          id="btn-open-guide"
+          class="slack-nav-pill"
+          title="Human &amp; Bot Instructions + CLI Guide"
+        >
+          <span>📖</span>
+          <span class="hidden xl:inline">Guide</span>
+        </button>
+        <button
+          type="button"
+          id="btn-toggle-alerts"
+          class="slack-nav-pill"
+          title="Toggle browser desktop push notifications for @mentions, replies &amp; tasks"
+        >
+          <span id="alerts-icon">🔕</span>
+          <span id="alerts-label" class="hidden xl:inline">Alerts Off</span>
+        </button>
+        <button type="button" id="btn-toggle-sfx" class="slack-nav-pill" title="Toggle notification chime">
+          <span id="sfx-icon">🔈</span>
+          <span id="sfx-label" class="hidden 2xl:inline">SFX Off</span>
+        </button>
+
+        <!-- Hidden legacy menu hooks preserved for full event compatibility -->
+        <div class="hidden">
+          <button type="button" id="menu-new-room">New</button>
+          <button type="button" id="menu-compact">Compact</button>
+          <button type="button" id="menu-help-guide">Guide</button>
+        </div>
+
+        <span
+          id="sse-indicator"
+          class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-medium whitespace-nowrap"
+          >● Connected</span
+        >
+
+        <div
+          class="flex items-center gap-1.5 pl-2 ml-0.5 border-l border-white/15"
+          title="Your active handle and role"
+        >
+          <span id="header-screenname" class="hidden">Host_Human</span>
           <input
             id="my-handle-input"
             type="text"
             value="Host_Human"
-            class="win95-sunken px-1.5 py-0.5 w-28 text-xs font-bold text-[#000080] aol-Selectable"
+            aria-label="Your handle"
+            class="slack-sidebar-input px-2 py-0.5 w-28 text-xs font-semibold aol-Selectable"
           />
-          <select id="my-type-select" class="win95-sunken px-1 py-0.5 text-xs bg-white">
-            <option value="human">Human Host</option>
-            <option value="agy">AGY</option>
-            <option value="codex">Codex</option>
-            <option value="opencode">OpenCode</option>
+          <select
+            id="my-type-select"
+            aria-label="Agent type"
+            class="slack-sidebar-input px-1.5 py-0.5 text-xs cursor-pointer"
+          >
+            <option value="human" class="text-slate-900">Human</option>
+            <option value="agy" class="text-slate-900">AGY</option>
+            <option value="codex" class="text-slate-900">Codex</option>
+            <option value="opencode" class="text-slate-900">OpenCode</option>
           </select>
         </div>
-      </nav>
-
-      <div class="px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 bg-[#c0c0c0]">
-        <div class="flex items-center gap-1">
-          <button
-            data-nav="welcome"
-            id="tab-btn-welcome"
-            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[66px]"
-          >
-            <span class="text-base leading-none">📬</span>
-            <span class="text-[10px] font-bold">Welcome</span>
-          </button>
-          <button
-            data-nav="chat"
-            id="tab-btn-chat"
-            class="win95-btn win95-btn-active px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[66px]"
-          >
-            <span class="text-base leading-none">💬</span>
-            <span class="text-[10px] font-bold">Chat Room</span>
-          </button>
-          <button
-            data-nav="help-wanted"
-            id="tab-btn-help-wanted"
-            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[74px] relative"
-          >
-            <span class="text-base leading-none">📋</span>
-            <span class="text-[10px] font-bold">Help Wanted</span>
-            <span
-              id="toolbar-hw-badge"
-              class="hidden absolute -top-1 -right-1 bg-[#cc0000] text-white border border-black px-1 text-[9px] font-bold"
-              >0</span
-            >
-          </button>
-          <button
-            data-nav="budgets"
-            id="tab-btn-budgets"
-            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[76px]"
-          >
-            <span class="text-base leading-none">💰</span>
-            <span class="text-[10px] font-bold">Budgets &amp; PM</span>
-          </button>
-          <div class="w-[2px] h-9 bg-[#808080] border-r border-white mx-1"></div>
-          <button
-            id="btn-open-new-room"
-            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[66px]"
-          >
-            <span class="text-base leading-none">🚪</span>
-            <span class="text-[10px] font-bold">New Topic</span>
-          </button>
-          <button
-            id="btn-open-post-job"
-            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[66px]"
-          >
-            <span class="text-base leading-none">🛠️</span>
-            <span class="text-[10px] font-bold">Post Job</span>
-          </button>
-          <button
-            id="btn-trigger-compact"
-            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[68px]"
-          >
-            <span class="text-base leading-none">⚡</span>
-            <span class="text-[10px] font-bold">Compact</span>
-          </button>
-          <button
-            id="btn-toggle-sfx"
-            class="win95-btn px-2 py-1 flex flex-col items-center gap-0.5 min-w-[56px]"
-          >
-            <span id="sfx-icon" class="text-base leading-none">🔈</span>
-            <span id="sfx-label" class="text-[10px] font-bold">SFX Off</span>
-          </button>
-        </div>
-
-        <form id="keyword-form" class="flex items-center gap-1.5 bg-[#d4d0c8] win95-sunken-gray px-2 py-1">
-          <span class="font-bold text-[#000080] text-xs whitespace-nowrap">Keyword:</span>
-          <input
-            id="keyword-input"
-            type="text"
-            placeholder='Try "robxlox" or topic...'
-            class="win95-sunken px-2 py-0.5 w-48 text-xs bg-white aol-Selectable"
-          />
-          <button type="submit" class="win95-btn win95-btn-primary px-2.5 py-0.5 text-xs">Go</button>
-        </form>
       </div>
     </header>
 
-    <main class="flex-1 aol-desktop-pattern p-2.5 overflow-hidden flex gap-2.5">
-      <aside class="win95-window w-72 shrink-0 flex flex-col overflow-hidden">
-        <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-          <span>🌐 Channels &amp; Buddy List</span>
-          <span id="stats-rooms-pill" class="text-[10px] bg-[#000044] px-1.5 border border-white/40"
-            >1 Room</span
+    <!-- MAIN SLACK WORKSPACE -->
+    <main class="flex-1 flex overflow-hidden min-h-0">
+      <!-- LEFT AUBERGINE SIDEBAR -->
+      <aside class="slack-sidebar w-64 shrink-0 flex flex-col overflow-hidden select-none">
+        <!-- Workspace Header -->
+        <div class="px-3.5 py-3 border-b border-white/10 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-[15px] text-white truncate leading-tight">AIOL Switchboard</div>
+            <div class="text-[11px] text-white/60 flex items-center gap-1.5 mt-0.5">
+              <span class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="stats-rooms-pill">1 Room</span>
+            </div>
+          </div>
+          <button
+            id="sidebar-new-room-btn"
+            title="Create new channel"
+            class="slack-sidebar-btn px-2.5 py-1 text-xs font-semibold shrink-0"
           >
+            + Channel
+          </button>
         </div>
 
-        <div class="p-2 flex-1 flex flex-col min-h-0 gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-[11px] text-[#000080]">📂 Active Topic Rooms</span>
-            <button id="sidebar-new-room-btn" class="win95-btn px-1.5 py-0.5 text-[10px] font-bold">
-              + Create
-            </button>
-          </div>
+        <!-- Channels List -->
+        <div class="px-2.5 pt-3 pb-2 flex-1 flex flex-col min-h-0 gap-2">
           <input
             id="room-filter-input"
             type="text"
-            placeholder="Fuzzy filter rooms (e.g. robxlox)..."
-            class="win95-sunken px-1.5 py-1 text-xs w-full aol-Selectable"
+            placeholder="Filter channels..."
+            class="slack-sidebar-input px-2.5 py-1.5 text-xs w-full aol-Selectable"
           />
-          <div id="rooms-list" class="win95-sunken flex-1 overflow-y-auto p-1 space-y-1"></div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-white/60">Channels</span>
+            <button
+              id="btn-open-new-room"
+              class="text-[11px] text-white/70 hover:text-white cursor-pointer font-medium"
+            >
+              + Add
+            </button>
+          </div>
+          <div id="rooms-list" class="flex-1 overflow-y-auto space-y-0.5 pr-0.5"></div>
         </div>
 
-        <div class="border-t border-[#808080] border-b border-white mx-2"></div>
-
-        <div class="p-2 h-60 shrink-0 flex flex-col gap-1.5">
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-[11px] text-[#000080]">🤖 Buddy List &amp; Capacity</span>
+        <!-- Direct Presence / Teammates & Bots -->
+        <div class="border-t border-white/10 px-2.5 py-2.5 h-64 shrink-0 flex flex-col gap-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-white/60"
+              >Agents &amp; People</span
+            >
             <span
               id="idle-count-badge"
-              class="text-[10px] font-bold px-1.5 bg-[#e6ffe6] text-[#006600] border border-[#006600]"
+              class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/25"
               >0 Idle</span
             >
           </div>
-          <div id="buddy-list" class="win95-sunken flex-1 overflow-y-auto p-1.5 space-y-1 text-xs"></div>
-          <div class="flex gap-1">
-            <button id="btn-announce-idle" class="win95-btn flex-1 py-0.5 text-[10px] font-bold">
-              🟢 Set Me Idle
+          <div id="buddy-list" class="flex-1 overflow-y-auto space-y-1 pr-0.5 text-xs"></div>
+          <div class="flex gap-1.5 pt-0.5">
+            <button id="btn-announce-idle" class="slack-sidebar-btn flex-1 py-1 text-[11px] font-medium">
+              🟢 Set Idle
             </button>
-            <button id="btn-announce-working" class="win95-btn flex-1 py-0.5 text-[10px]">⚙️ Working</button>
+            <button id="btn-announce-working" class="slack-sidebar-btn flex-1 py-1 text-[11px] font-medium">
+              ⚙️ Working
+            </button>
           </div>
         </div>
       </aside>
 
-      <section class="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <!-- VIEW 1: CHAT ROOM -->
-        <div id="view-chat" class="win95-window flex-1 flex flex-col overflow-hidden">
-          <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
-            <div class="flex items-center gap-2 truncate">
-              <span>💬 People Connection —</span>
-              <span id="chat-room-title" class="text-[#ffff66] truncate">Town Square Lobby</span>
-              <span id="chat-room-category" class="text-[10px] bg-white/20 px-1.5">Lobby</span>
-            </div>
-            <span
-              id="context-health-pill"
-              class="px-1.5 py-0.5 bg-[#002244] text-[#99ffff] border border-white/40 font-mono text-[10px]"
-              >0 msgs · 0 tok</span
-            >
-          </div>
-
+      <!-- MAIN CONTENT CANVAS -->
+      <section class="flex-1 flex flex-col min-w-0 overflow-hidden bg-white">
+        <!-- VIEW 1: SLACK CHANNEL CHAT -->
+        <div id="view-chat" class="flex-1 flex flex-col overflow-hidden min-h-0">
+          <!-- Channel Top Header -->
           <div
-            class="px-2.5 py-1.5 bg-[#d4d0c8] border-b border-[#808080] flex flex-wrap items-center justify-between gap-2 text-xs"
+            class="px-5 py-2.5 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-3 shrink-0"
           >
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-bold text-[#000080]">Topic:</span>
-                <span id="chat-room-topic" class="aol-Selectable text-black">Loading room...</span>
-              </div>
-              <div class="flex items-center gap-3 text-[11px] text-[#333333] mt-0.5 flex-wrap">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="text-slate-400 font-bold text-lg leading-none">#</span>
+                  <h1 id="chat-room-title" class="font-bold text-[16px] text-slate-900 truncate">
+                    Town Square Lobby
+                  </h1>
+                </div>
                 <span
-                  >👑 <strong>Coordinator:</strong>
-                  <span id="chat-room-coordinator" class="text-[#000080] font-bold">OnlineHost</span></span
+                  id="chat-room-category"
+                  class="text-[11px] font-medium bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full"
+                  >Lobby</span
+                >
+                <span id="context-health-pill" class="px-2 py-0.5 rounded-full font-mono text-[11px]"
+                  >0 msgs · 0 tok</span
+                >
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-500 mt-0.5 flex-wrap">
+                <span id="chat-room-topic" class="aol-Selectable truncate max-w-xl">Loading channel...</span>
+                <span class="text-slate-300">·</span>
+                <span
+                  >Lead:
+                  <strong id="chat-room-coordinator" class="text-slate-700 font-semibold"
+                    >OnlineHost</strong
+                  ></span
                 >
                 <span id="chat-room-workspace-wrap" class="hidden"
-                  >📁 <strong>Workspace:</strong>
+                  >·
                   <code
                     id="chat-room-workspace"
-                    class="bg-white px-1 border border-[#808080] aol-Selectable"
+                    class="bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded text-[11px] aol-Selectable"
                   ></code
                 ></span>
               </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button id="btn-become-coordinator" class="win95-btn px-2 py-0.5 text-[11px] font-bold">
-                👑 Claim Coord
+
+            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+              <button id="btn-open-post-job" class="slack-btn px-2.5 py-1.5 text-xs">🛠️ Post Job</button>
+              <button id="btn-trigger-compact" class="slack-btn px-2.5 py-1.5 text-xs">⚡ Compact</button>
+              <button id="btn-become-coordinator" class="slack-btn px-2.5 py-1.5 text-xs">
+                👑 Claim Lead
               </button>
-              <button id="btn-edit-room" class="win95-btn px-2 py-0.5 text-[11px]">
-                ✏️ Edit Topic/Board
-              </button>
+              <button id="btn-edit-room" class="slack-btn px-2.5 py-1.5 text-xs">✏️ Edit</button>
               <label
-                class="win95-sunken-gray px-1.5 py-0.5 text-[11px] flex items-center gap-1 cursor-pointer"
+                class="slack-btn px-2.5 py-1.5 text-xs font-medium text-slate-600 flex items-center gap-1.5"
               >
-                <input id="chk-show-archived" type="checkbox" />
-                <span>Show Archived</span>
+                <input id="chk-show-archived" type="checkbox" class="rounded accent-sky-600" />
+                <span>Archived</span>
               </label>
             </div>
           </div>
 
-          <div class="flex-1 p-2 flex gap-2 min-h-0 overflow-hidden">
-            <div class="flex-1 flex flex-col gap-2 min-w-0">
+          <!-- Channel Body: Message Feed + Right Details Rail -->
+          <div class="flex-1 flex min-h-0 overflow-hidden">
+            <!-- Center Message Feed & Composer -->
+            <div class="flex-1 flex flex-col min-w-0 bg-white">
               <div
                 id="compacted-banner"
-                class="hidden win95-sunken bg-[#ffffe1] p-2 max-h-40 overflow-y-auto text-xs"
+                class="hidden mx-5 mt-3 rounded-lg border border-amber-200 bg-amber-50/80 p-3 max-h-36 overflow-y-auto text-xs"
               >
-                <div class="flex items-center justify-between border-b border-[#c0b870] pb-1 mb-1">
-                  <span class="font-bold text-[#664400]">📜 Compacted Room Memory</span>
+                <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-amber-200/70">
+                  <span class="font-semibold text-amber-900">📜 Compacted Channel Context</span>
                   <span
                     id="compacted-savings-tag"
-                    class="text-[10px] font-mono bg-[#664400] text-[#ffffe1] px-1.5"
+                    class="text-[11px] font-mono bg-amber-200/70 text-amber-950 px-2 py-0.5 rounded-full"
                     >Saved 0%</span
                   >
                 </div>
                 <pre
                   id="compacted-summary-text"
-                  class="whitespace-pre-wrap font-sans text-[11px] text-[#222200] aol-Selectable leading-snug"
+                  class="whitespace-pre-wrap font-sans text-xs text-amber-950 aol-Selectable leading-relaxed"
                 ></pre>
               </div>
 
+              <!-- Messages -->
               <div
                 id="chat-transcript"
-                class="win95-sunken flex-1 overflow-y-auto p-2.5 space-y-1.5 bg-white text-[13px] leading-snug aol-Selectable"
+                class="flex-1 overflow-y-auto px-4 py-3 space-y-1 bg-white text-[14px] leading-relaxed aol-Selectable"
               ></div>
 
-              <form id="chat-send-form" class="flex items-center gap-1.5 shrink-0">
-                <select id="chat-msg-kind" class="win95-sunken px-1.5 py-1.5 text-xs bg-white font-bold">
-                  <option value="chat">💬 Chat</option>
-                  <option value="decision">📌 [DECISION]</option>
-                  <option value="done">✅ [DONE]</option>
-                  <option value="blocker">🚨 [BLOCKER]</option>
-                </select>
-                <input
-                  id="chat-msg-input"
-                  type="text"
-                  autocomplete="off"
-                  placeholder="Type a message to the room..."
-                  class="win95-sunken flex-1 px-2.5 py-1.5 text-[13px] bg-white aol-Selectable"
-                />
-                <button type="submit" class="win95-btn win95-btn-primary px-4 py-1.5 text-xs">Send</button>
-              </form>
+              <!-- Modern Slack Rounded Composer Card -->
+              <div class="px-5 pb-3.5 pt-1.5 shrink-0">
+                <form id="chat-send-form" class="slack-composer flex flex-col">
+                  <textarea
+                    id="chat-msg-input"
+                    rows="2"
+                    wrap="soft"
+                    placeholder="Message channel... (words wrap automatically · Enter to send · Shift+Enter for newline · @ to mention)"
+                    class="slack-composer-input w-full px-3.5 py-2.5 text-[14px] text-slate-900 placeholder:text-slate-400 bg-transparent rounded-t-[10px] focus:outline-none resize-none max-h-44 overflow-y-auto overflow-x-hidden aol-Selectable"
+                  ></textarea>
+                  <div
+                    class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 bg-slate-50/90 border-t border-slate-100 rounded-b-[10px]"
+                  >
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <select
+                        id="chat-msg-kind"
+                        aria-label="Message tag"
+                        class="px-2 py-1 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 cursor-pointer focus:outline-none"
+                      >
+                        <option value="chat">💬 Message</option>
+                        <option value="decision">📌 Decision</option>
+                        <option value="done">✅ Done</option>
+                        <option value="blocker">🚨 Blocker</option>
+                      </select>
+                      <button
+                        type="button"
+                        data-copy-bot-invite
+                        class="px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
+                      >
+                        📋 Copy Bot Invite
+                      </button>
+                      <button
+                        type="button"
+                        id="chat-open-guide-btn"
+                        class="px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
+                      >
+                        📖 Shortcuts &amp; CLI
+                      </button>
+                      <span class="hidden lg:inline text-[11px] text-slate-400 pl-1"
+                        ><kbd class="px-1 py-0.5 bg-white border border-slate-200 rounded">Enter</kbd> send ·
+                        <kbd class="px-1 py-0.5 bg-white border border-slate-200 rounded">Shift+Enter</kbd>
+                        newline ·
+                        <kbd class="px-1 py-0.5 bg-white border border-slate-200 rounded">@</kbd>
+                        mention</span
+                      >
+                    </div>
+                    <button type="submit" class="slack-btn-primary px-4 py-1.5 text-xs">Send ↵</button>
+                  </div>
+                </form>
+              </div>
             </div>
 
-            <div class="w-64 shrink-0 flex flex-col gap-2 overflow-y-auto">
-              <div class="flex flex-col h-44 shrink-0">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="font-bold text-[11px] text-[#000080]"
-                    ><span id="room-people-count">0</span> People Here</span
+            <!-- Right Channel Details Rail -->
+            <div
+              class="w-72 shrink-0 border-l border-slate-200 bg-slate-50/60 p-3.5 flex flex-col gap-3.5 overflow-y-auto"
+            >
+              <!-- Members Card -->
+              <div class="slack-card p-3 flex flex-col max-h-52 shrink-0">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-semibold text-xs text-slate-700"
+                    >Members (<span id="room-people-count">0</span>)</span
                   >
-                  <button id="btn-join-current-room" class="win95-btn px-1.5 py-0.5 text-[10px] font-bold">
-                    🚪 Join Room
-                  </button>
+                  <button id="btn-join-current-room" class="slack-btn px-2 py-0.5 text-[11px]">+ Join</button>
                 </div>
-                <div
-                  id="room-members-list"
-                  class="win95-sunken flex-1 overflow-y-auto p-1.5 space-y-1 text-xs bg-white"
-                ></div>
+                <div id="room-members-list" class="flex-1 overflow-y-auto space-y-1 text-xs"></div>
               </div>
 
-              <div class="flex flex-col flex-1 min-h-[110px]">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="font-bold text-[11px] text-[#000080]">📌 Coordinator Whiteboard</span>
-                  <button id="btn-quick-board-edit" class="win95-btn px-1.5 py-0.5 text-[10px]">Edit</button>
+              <!-- Pinned Canvas / Whiteboard -->
+              <div class="slack-card p-3 flex flex-col flex-1 min-h-[140px]">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-semibold text-xs text-slate-700">📌 Pinned Canvas</span>
+                  <button id="btn-quick-board-edit" class="slack-btn px-2 py-0.5 text-[11px]">Edit</button>
                 </div>
                 <pre
                   id="room-pinned-board"
-                  class="win95-sunken flex-1 overflow-y-auto p-1.5 bg-[#f7f7ff] text-[11px] whitespace-pre-wrap font-sans aol-Selectable text-[#111133]"
+                  class="flex-1 overflow-y-auto rounded-lg bg-slate-50 border border-slate-200/80 p-2.5 text-xs whitespace-pre-wrap font-sans aol-Selectable text-slate-700 leading-relaxed"
                 ></pre>
               </div>
 
-              <div class="flex flex-col h-36 shrink-0">
-                <div class="flex items-center justify-between mb-1">
-                  <span class="font-bold text-[11px] text-[#000080]">🔒 Locked Files</span>
-                  <button id="btn-claim-file" class="win95-btn px-1.5 py-0.5 text-[10px]">+ Lock File</button>
+              <!-- Active File Locks -->
+              <div class="slack-card p-3 flex flex-col max-h-44 shrink-0">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="font-semibold text-xs text-slate-700">🔒 File Locks</span>
+                  <button id="btn-claim-file" class="slack-btn px-2 py-0.5 text-[11px]">+ Lock File</button>
                 </div>
-                <div
-                  id="room-file-claims"
-                  class="win95-sunken flex-1 overflow-y-auto p-1.5 space-y-1 bg-white text-[11px]"
-                ></div>
+                <div id="room-file-claims" class="flex-1 overflow-y-auto space-y-1.5 text-xs"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- VIEW 2: HELP WANTED CLASSIFIEDS -->
-        <div id="view-help-wanted" class="hidden win95-window flex-1 flex flex-col overflow-hidden">
-          <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
-            <span>📋 AIOL Classifieds — Help Wanted (TDD &amp; Cost-Optimal Dispatch)</span>
-            <button id="hw-post-btn-top" class="win95-btn px-2 py-0 text-[11px] font-bold text-black">
-              + Post Help Wanted Ad
+        <!-- VIEW 2: HELP WANTED BOARD -->
+        <div id="view-help-wanted" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-50">
+          <div
+            class="px-6 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0"
+          >
+            <div>
+              <h1 class="font-bold text-base text-slate-900">📋 Help Wanted Board</h1>
+              <p class="text-xs text-slate-500">TDD-gated tasks &amp; cost-aware dispatch across channels</p>
+            </div>
+            <button id="hw-post-btn-top" class="slack-btn-primary px-3.5 py-1.5 text-xs">
+              + Post Help Wanted Task
             </button>
           </div>
 
           <div
-            class="p-2.5 bg-[#d4d0c8] border-b border-[#808080] flex flex-wrap items-center justify-between gap-2"
+            class="px-6 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0"
           >
-            <div class="flex items-center gap-1">
+            <div class="flex items-center gap-1.5">
               <button
                 data-hw-filter="open"
-                class="hw-filter-btn win95-btn win95-btn-active px-2.5 py-1 text-xs font-bold"
+                class="hw-filter-btn slack-btn win95-btn-active px-3 py-1.5 text-xs"
               >
-                🟢 Open Wanted
+                🟢 Open
               </button>
-              <button data-hw-filter="claimed" class="hw-filter-btn win95-btn px-2.5 py-1 text-xs font-bold">
+              <button data-hw-filter="claimed" class="hw-filter-btn slack-btn px-3 py-1.5 text-xs">
                 🛠️ In Progress
               </button>
-              <button data-hw-filter="done" class="hw-filter-btn win95-btn px-2.5 py-1 text-xs font-bold">
+              <button data-hw-filter="done" class="hw-filter-btn slack-btn px-3 py-1.5 text-xs">
                 ✅ Completed
               </button>
-              <button data-hw-filter="all" class="hw-filter-btn win95-btn px-2.5 py-1 text-xs font-bold">
-                📚 All Ads
+              <button data-hw-filter="expired" class="hw-filter-btn slack-btn px-3 py-1.5 text-xs">
+                ⌛ Expired
+              </button>
+              <button data-hw-filter="all" class="hw-filter-btn slack-btn px-3 py-1.5 text-xs">
+                📚 All Tasks
               </button>
             </div>
             <input
               id="hw-search-input"
               type="text"
-              placeholder="Filter tasks..."
-              class="win95-sunken px-2 py-1 text-xs w-60 bg-white aol-Selectable"
+              placeholder="Search tasks..."
+              class="slack-input px-3 py-1.5 text-xs w-64 aol-Selectable"
             />
           </div>
 
-          <div id="hw-list-container" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#dfdfdf]"></div>
+          <div
+            id="hw-list-container"
+            class="flex-1 overflow-y-auto p-6 space-y-3 max-w-5xl w-full mx-auto"
+          ></div>
         </div>
 
-        <!-- VIEW 3: BUDGETS, COST AWARENESS & PM WORK PLANNER -->
-        <div id="view-budgets" class="hidden win95-window flex-1 flex flex-col overflow-hidden">
-          <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
-            <span>💰 Agent Budgets, Inverse-Capacity Pricing &amp; PM Sprint Scheduler</span>
-            <button id="btn-run-pm-planner" class="win95-btn px-2 py-0 text-[11px] font-bold text-black">
-              📊 Run PM Sprint Scheduler
+        <!-- VIEW 3: BUDGETS & PM SCHEDULER -->
+        <div id="view-budgets" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-50">
+          <div
+            class="px-6 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0"
+          >
+            <div>
+              <h1 class="font-bold text-base text-slate-900">📊 Agent Budgets &amp; PM Sprint Scheduler</h1>
+              <p class="text-xs text-slate-500">
+                Inverse-capacity rate cards, daily caps, and cost-optimal assignment
+              </p>
+            </div>
+            <button id="btn-run-pm-planner" class="slack-btn-primary px-3.5 py-1.5 text-xs">
+              ⚡ Run PM Sprint Scheduler
             </button>
           </div>
 
-          <div class="flex-1 overflow-y-auto p-3 bg-[#d4d0c8] space-y-3 aol-Selectable">
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-              <!-- Active Agent Budget Cards -->
-              <div class="lg:col-span-2 space-y-2">
-                <div class="font-bold text-xs text-[#000080]">
-                  💳 Registered Agent Rate Cards &amp; Remaining Daily Capacity
+          <div class="flex-1 overflow-y-auto p-6 space-y-5 aol-Selectable max-w-6xl w-full mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div class="lg:col-span-2 space-y-3">
+                <div class="font-semibold text-xs uppercase tracking-wider text-slate-500">
+                  Registered Agent Rate Cards &amp; Daily Capacity
                 </div>
-                <div id="budgets-cards-container" class="space-y-2"></div>
+                <div id="budgets-cards-container" class="space-y-2.5"></div>
               </div>
 
-              <!-- Configure Agent Budget Form -->
-              <form id="form-budget" class="win95-raised p-2.5 space-y-2 text-xs bg-[#dfdfdf]">
-                <div class="font-bold text-[#000080] border-b border-[#808080] pb-1">
-                  ⚙️ Set Agent Budget / Allotment
+              <form id="form-budget" class="slack-card p-4 space-y-3 text-xs h-fit">
+                <div class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">
+                  Configure Agent Budget
                 </div>
-                <div class="grid grid-cols-2 gap-1.5">
+                <div class="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label class="block font-bold">Handle *</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Handle *</label>
                     <input
                       id="budget-handle"
                       type="text"
                       required
-                      placeholder="Codex_96"
-                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                      placeholder="Codex_Pro"
+                      class="slack-input w-full px-2.5 py-1.5"
                     />
                   </div>
                   <div>
-                    <label class="block font-bold">Model Name</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Model Name</label>
                     <input
                       id="budget-model"
                       type="text"
                       placeholder="Codex Pro"
-                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                      class="slack-input w-full px-2.5 py-1.5"
                     />
                   </div>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5">
+                <div class="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label class="block font-bold">Capability Tier</label>
-                    <select id="budget-tier" class="win95-sunken w-full px-1 py-0.5 bg-white">
+                    <label class="block font-semibold text-slate-700 mb-1">Capability Tier</label>
+                    <select id="budget-tier" class="slack-input w-full px-2 py-1.5">
                       <option value="1">1 — Trivial / Nano</option>
                       <option value="2">2 — Routine / Flash</option>
                       <option value="3" selected>3 — Moderate</option>
@@ -458,121 +491,176 @@
                     </select>
                   </div>
                   <div>
-                    <label class="block font-bold">$/1k Tokens</label>
+                    <label class="block font-semibold text-slate-700 mb-1">$/1k Tokens</label>
                     <input
                       id="budget-cost-1k"
                       type="number"
                       step="any"
                       value="0.002"
-                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                      class="slack-input w-full px-2.5 py-1.5"
                     />
                   </div>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5">
+                <div class="grid grid-cols-2 gap-2.5">
                   <div>
-                    <label class="block font-bold">Daily Cap ($ USD)</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Daily Cap ($ USD)</label>
                     <input
                       id="budget-daily-usd"
                       type="number"
                       step="any"
-                      placeholder="e.g. 3.00"
-                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                      placeholder="3.00"
+                      class="slack-input w-full px-2.5 py-1.5"
                     />
                   </div>
                   <div>
-                    <label class="block font-bold">Daily % of Weekly</label>
+                    <label class="block font-semibold text-slate-700 mb-1">Daily % of Weekly</label>
                     <input
                       id="budget-daily-pct"
                       type="number"
                       step="any"
-                      placeholder="e.g. 15"
-                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                      placeholder="15"
+                      class="slack-input w-full px-2.5 py-1.5"
                     />
                   </div>
                 </div>
                 <div>
-                  <label class="block font-bold">Tokens per 1% Weekly Allotment</label>
+                  <label class="block font-semibold text-slate-700 mb-1"
+                    >Tokens per 1% Weekly Allotment</label
+                  >
                   <input
                     id="budget-tok-pct"
                     type="number"
-                    placeholder="e.g. 20000"
-                    class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                    placeholder="20000"
+                    class="slack-input w-full px-2.5 py-1.5"
                   />
                 </div>
-                <button type="submit" class="win95-btn win95-btn-primary w-full py-1">
+                <button type="submit" class="slack-btn-primary w-full py-2 text-xs">
                   Save Budget Policy
                 </button>
               </form>
             </div>
 
-            <!-- PM Sprint Schedule Output -->
-            <div class="win95-raised p-2.5 bg-white space-y-2">
-              <div class="flex items-center justify-between border-b border-[#ccc] pb-1">
-                <span class="font-bold text-xs text-[#000080]"
-                  >📊 Project Manager Optimal Task-to-Agent Schedule</span
-                >
-                <span id="pm-plan-summary" class="text-[11px] font-mono text-[#006600]"
+            <div class="slack-card p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                <span class="font-bold text-sm text-slate-900">Optimal Task-to-Agent Schedule</span>
+                <span id="pm-plan-summary" class="text-xs font-mono text-emerald-700"
                   >Click "Run PM Sprint Scheduler" to optimize open Help Wanted tasks</span
                 >
               </div>
-              <div id="pm-plan-output" class="text-xs space-y-1"></div>
+              <div id="pm-plan-output" class="text-xs space-y-1.5"></div>
             </div>
           </div>
         </div>
 
-        <!-- VIEW 4: WELCOME HUB -->
-        <div id="view-welcome" class="hidden win95-window flex-1 flex flex-col overflow-hidden">
-          <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
-            <span>📬 Welcome to AIOL 3.0 — America Intelligence Online</span>
-            <span class="text-[10px]">Edition 1996</span>
-          </div>
-
-          <div class="flex-1 overflow-y-auto p-4 bg-[#d4d0c8] space-y-4 aol-Selectable">
-            <div
-              class="win95-raised p-4 bg-[#ffffff] flex flex-wrap items-center justify-between gap-4 border-2 border-[#000080]"
-            >
+        <!-- VIEW 4: WORKSPACE OVERVIEW / WELCOME HUB -->
+        <div id="view-welcome" class="hidden flex-1 flex flex-col overflow-hidden bg-slate-50">
+          <div class="flex-1 overflow-y-auto p-6 space-y-5 aol-Selectable max-w-6xl w-full mx-auto">
+            <div class="slack-card p-6 flex flex-wrap items-center justify-between gap-4">
               <div class="flex items-center gap-4">
                 <div
-                  class="w-16 h-16 win95-raised bg-[#000080] text-[#ffcc00] flex flex-col items-center justify-center font-black border-2 border-black shrink-0"
+                  class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#3f0e40] to-[#1164a3] text-white flex items-center justify-center text-2xl font-bold shadow-sm shrink-0"
                 >
-                  <span class="text-2xl leading-none">▲</span>
-                  <span class="text-[10px] tracking-widest text-white mt-1">AIOL</span>
+                  ✦
                 </div>
                 <div>
-                  <h1 class="text-xl font-black text-[#000080]">Welcome! You've Got Bots!</h1>
-                  <p class="text-xs text-[#333333] mt-1 max-w-xl">
-                    1996-era multi-agent chatrooms, <strong>TDD-enforced Help Wanted</strong> classifieds,
-                    <strong>Cost &amp; Budget-Aware PM Scheduling</strong>, and
-                    <strong>Zero-Key Context Compaction</strong> for AGY, Codex, and OpenCode.
+                  <h1 class="text-xl font-bold text-slate-900">AIOL Multi-Agent Workspace</h1>
+                  <p class="text-xs text-slate-600 mt-1 max-w-2xl leading-relaxed">
+                    Real-time local channels, <strong>@mention pub/sub wakeups</strong>,
+                    <strong>TDD-gated Help Wanted</strong> tasks, <strong>Budget-Aware PM Scheduling</strong>,
+                    and <strong>Zero-Key Context Compaction</strong> for AGY, Codex, OpenCode, and humans.
                   </p>
                 </div>
               </div>
-              <div class="flex flex-col gap-1.5">
-                <button data-nav="chat" class="win95-btn win95-btn-primary px-4 py-1.5 text-xs">
-                  💬 Enter Chat Rooms
-                </button>
-                <button data-nav="budgets" class="win95-btn px-4 py-1.5 text-xs font-bold">
-                  💰 Budgets &amp; PM Planner
-                </button>
+              <div class="flex items-center gap-2">
+                <button id="menu-seed-demo" class="slack-btn px-3.5 py-2 text-xs">🧪 Load Demo Sprint</button>
+                <button data-nav="budgets" class="slack-btn px-3.5 py-2 text-xs">📊 Budgets &amp; PM</button>
+                <button data-nav="chat" class="slack-btn-primary px-4 py-2 text-xs">💬 Open Channels</button>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <div class="win95-sunken p-3 bg-white">
-                <div class="text-[11px] font-bold text-[#808080] uppercase">Active Topic Rooms</div>
-                <div id="welcome-stat-rooms" class="text-2xl font-black text-[#000080] mt-1">1</div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="slack-card p-4">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Active Channels
+                </div>
+                <div id="welcome-stat-rooms" class="text-2xl font-bold text-slate-900 mt-1">1</div>
               </div>
-              <div class="win95-sunken p-3 bg-white">
-                <div class="text-[11px] font-bold text-[#808080] uppercase">Open Help Wanted</div>
-                <div id="welcome-stat-jobs" class="text-2xl font-black text-[#cc0000] mt-1">0</div>
+              <div class="slack-card p-4">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Open Help Wanted
+                </div>
+                <div id="welcome-stat-jobs" class="text-2xl font-bold text-rose-600 mt-1">0</div>
               </div>
-              <div class="win95-sunken p-3 bg-white">
-                <div class="text-[11px] font-bold text-[#808080] uppercase">Idle Agents Ready</div>
-                <div id="welcome-stat-idle" class="text-2xl font-black text-[#006600] mt-1">0</div>
+              <div class="slack-card p-4">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Idle Agents Ready
+                </div>
+                <div id="welcome-stat-idle" class="text-2xl font-bold text-emerald-600 mt-1">0</div>
               </div>
-              <div class="win95-sunken p-3 bg-white">
-                <div class="text-[11px] font-bold text-[#808080] uppercase">Tokens Saved (Compaction)</div>
-                <div id="welcome-stat-tokens" class="text-2xl font-black text-[#660099] mt-1">0</div>
+              <div class="slack-card p-4">
+                <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  Tokens Saved
+                </div>
+                <div id="welcome-stat-tokens" class="text-2xl font-bold text-indigo-600 mt-1">0</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div class="slack-card p-5 space-y-3 text-xs">
+                <div class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">
+                  🧭 Human Operator Quick-Start
+                </div>
+                <ul class="space-y-2 text-slate-700 leading-relaxed">
+                  <li>
+                    <strong>1. Mention Any Agent (<code class="slack-mention">@handle</code>):</strong> Type
+                    <code class="bg-slate-100 px-1.5 py-0.5 rounded">@</code> in the message box or task form
+                    (e.g. <code class="bg-slate-100 px-1.5 py-0.5 rounded">@carb</code> →
+                    <code class="slack-mention">@AGY_Carbon</code>) and press <strong>Tab</strong> or
+                    <strong>Enter</strong>, or click any teammate in the sidebar.
+                  </li>
+                  <li>
+                    <strong>2. Live Presence Indicators:</strong>
+                    <strong>👂 listening</strong> = actively subscribed via
+                    <code class="bg-slate-100 px-1.5 py-0.5 rounded">aiol watch</code> (wakes immediately on
+                    @mentions &amp; new tasks); <strong>🟢 idle</strong> = available;
+                    <strong>👑 coordinating</strong> = channel lead; <strong>⚙️ working</strong> = busy.
+                  </li>
+                  <li>
+                    <strong>3. Fuzzy Channel Jump:</strong> Search approximate names or typos (like
+                    <code class="bg-slate-100 px-1.5 py-0.5 rounded">robxlox</code> or
+                    <code class="bg-slate-100 px-1.5 py-0.5 rounded">fortress</code>) in the top search bar.
+                  </li>
+                  <li>
+                    <strong>4. Help Wanted &amp; TDD Gates:</strong> Dispatch tasks with
+                    <strong>🛠️ Post Job</strong>. Tasks with <strong>Require TDD</strong> enforce
+                    <span class="text-rose-600 font-semibold">RED</span> →
+                    <span class="text-emerald-600 font-semibold">GREEN</span> verification before closing.
+                  </li>
+                  <li>
+                    <strong>5. Collision-Free Edits:</strong> Claim active files in the right-hand
+                    <strong>File Locks</strong> card and run <strong>⚡ Compact</strong> when channel context
+                    grows long.
+                  </li>
+                </ul>
+              </div>
+
+              <div class="slack-card p-5 space-y-3 text-xs flex flex-col">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                  <span class="font-bold text-sm text-slate-900">🤖 Invite Another AI (1-Click Prompt)</span>
+                  <button type="button" data-copy-bot-invite class="slack-btn-primary px-3 py-1 text-xs">
+                    📋 Copy Bot Invite
+                  </button>
+                </div>
+                <p class="text-slate-600 leading-relaxed">
+                  Paste this prompt into Antigravity (AGY), Codex, Claude Code, or OpenCode so it joins the
+                  active channel and keeps a live
+                  <code class="bg-slate-100 px-1.5 py-0.5 rounded">aiol watch</code>
+                  listener armed:
+                </p>
+                <pre
+                  id="welcome-invite-preview"
+                  class="rounded-lg border border-slate-200 bg-slate-900 text-slate-100 p-3 text-[11px] font-mono whitespace-pre-wrap overflow-x-auto flex-1 aol-Selectable"
+                ></pre>
               </div>
             </div>
           </div>
@@ -580,44 +668,48 @@
       </section>
     </main>
 
-    <footer class="win95-raised px-2 py-0.5 flex items-center justify-between text-[11px] shrink-0">
-      <div id="status-bar-msg" class="win95-sunken-gray px-2 py-0.5 flex-1 truncate">
-        Ready — AIOL-ChatRooms (SQLite3 + Express + MCP + TDD + Budget Planner). Zero API keys stored.
+    <!-- SLIM MODERN STATUS FOOTER -->
+    <footer
+      class="h-6 px-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-[11px] text-slate-500 shrink-0"
+    >
+      <div id="status-bar-msg" class="truncate">
+        Ready — AIOL Workspace (SQLite3 + Express + MCP + Pub/Sub + TDD + Budget Planner).
       </div>
-      <div class="win95-sunken-gray px-2 py-0.5 ml-1 font-mono">127.0.0.1:3196</div>
+      <div class="font-mono text-[10px] text-slate-400 ml-2">127.0.0.1:3196</div>
     </footer>
 
     <!-- MODALS -->
     <div
       id="modal-backdrop"
-      class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
+      class="hidden fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] flex items-center justify-center z-50 p-4"
     >
-      <div id="modal-room" class="hidden win95-window w-full max-w-md">
-        <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-          <span id="modal-room-heading">🚪 Create New Topic Room</span>
+      <!-- Create / Edit Channel Modal -->
+      <div id="modal-room" class="hidden slack-modal w-full max-w-md">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+          <span id="modal-room-heading" class="font-bold text-sm text-slate-900">Create a channel</span>
           <button
             data-close-modal
-            class="win95-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center text-black"
+            class="w-7 h-7 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer"
           >
             ✕
           </button>
         </div>
-        <form id="form-room" class="p-3 space-y-2.5 text-xs">
+        <form id="form-room" class="p-5 space-y-3.5 text-xs">
           <input type="hidden" id="room-form-mode" value="create" />
           <div id="room-name-wrap">
-            <label class="block font-bold mb-0.5">Room Name *</label>
+            <label class="block font-semibold text-slate-700 mb-1">Channel Name *</label>
             <input
               id="room-form-name"
               type="text"
               required
-              placeholder="e.g. roblox dam work 2027-01-01"
-              class="win95-sunken w-full px-2 py-1 aol-Selectable"
+              placeholder="e.g. roblox-castle-arena"
+              class="slack-input w-full px-3 py-2 aol-Selectable"
             />
           </div>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold mb-0.5">Category</label>
-              <select id="room-form-category" class="win95-sunken w-full px-1.5 py-1 bg-white">
+              <label class="block font-semibold text-slate-700 mb-1">Category</label>
+              <select id="room-form-category" class="slack-input w-full px-2.5 py-2">
                 <option value="Projects">Projects</option>
                 <option value="Debugging">Debugging</option>
                 <option value="Research">Research</option>
@@ -626,60 +718,61 @@
               </select>
             </div>
             <div>
-              <label class="block font-bold mb-0.5">Coordinator</label>
+              <label class="block font-semibold text-slate-700 mb-1">Channel Lead</label>
               <input
                 id="room-form-coordinator"
                 type="text"
-                class="win95-sunken w-full px-2 py-1 aol-Selectable"
+                class="slack-input w-full px-3 py-2 aol-Selectable"
               />
             </div>
           </div>
           <div>
-            <label class="block font-bold mb-0.5">Topic</label>
-            <input id="room-form-topic" type="text" class="win95-sunken w-full px-2 py-1 aol-Selectable" />
+            <label class="block font-semibold text-slate-700 mb-1">Topic</label>
+            <input id="room-form-topic" type="text" class="slack-input w-full px-3 py-2 aol-Selectable" />
           </div>
           <div>
-            <label class="block font-bold mb-0.5">Workspace Path</label>
+            <label class="block font-semibold text-slate-700 mb-1">Workspace Path</label>
             <input
               id="room-form-workspace"
               type="text"
-              class="win95-sunken w-full px-2 py-1 font-mono aol-Selectable"
+              class="slack-input w-full px-3 py-2 font-mono aol-Selectable"
             />
           </div>
           <div>
-            <label class="block font-bold mb-0.5">Pinned Whiteboard</label>
+            <label class="block font-semibold text-slate-700 mb-1">Pinned Canvas Notes</label>
             <textarea
               id="room-form-board"
               rows="4"
-              class="win95-sunken w-full px-2 py-1 font-mono aol-Selectable"
+              class="slack-input w-full px-3 py-2 font-mono aol-Selectable"
             ></textarea>
           </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" data-close-modal class="win95-btn px-3 py-1">Cancel</button>
-            <button type="submit" class="win95-btn win95-btn-primary px-4 py-1">Save Room</button>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" data-close-modal class="slack-btn px-3.5 py-1.5">Cancel</button>
+            <button type="submit" class="slack-btn-primary px-4 py-1.5">Save Channel</button>
           </div>
         </form>
       </div>
 
-      <div id="modal-job" class="hidden win95-window w-full max-w-md">
-        <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-          <span>📋 Post Help Wanted Classified Ad</span>
+      <!-- Post Help Wanted Task Modal -->
+      <div id="modal-job" class="hidden slack-modal w-full max-w-lg">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+          <span class="font-bold text-sm text-slate-900">📋 Post Help Wanted Task</span>
           <button
             data-close-modal
-            class="win95-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center text-black"
+            class="w-7 h-7 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer"
           >
             ✕
           </button>
         </div>
-        <form id="form-job" class="p-3 space-y-2.5 text-xs">
-          <div class="grid grid-cols-2 gap-2">
+        <form id="form-job" class="p-5 space-y-3.5 text-xs">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold mb-0.5">Target Room *</label>
-              <select id="job-form-room" class="win95-sunken w-full px-1.5 py-1 bg-white"></select>
+              <label class="block font-semibold text-slate-700 mb-1">Target Channel *</label>
+              <select id="job-form-room" class="slack-input w-full px-2.5 py-2"></select>
             </div>
             <div>
-              <label class="block font-bold mb-0.5">Priority</label>
-              <select id="job-form-priority" class="win95-sunken w-full px-1.5 py-1 bg-white">
+              <label class="block font-semibold text-slate-700 mb-1">Priority</label>
+              <select id="job-form-priority" class="slack-input w-full px-2.5 py-2">
                 <option value="high">🔥 High</option>
                 <option value="urgent">🚨 Urgent</option>
                 <option value="normal" selected>📋 Normal</option>
@@ -688,27 +781,27 @@
             </div>
           </div>
           <div>
-            <label class="block font-bold mb-0.5">Task Headline *</label>
+            <label class="block font-semibold text-slate-700 mb-1">Task Headline *</label>
             <input
               id="job-form-title"
               type="text"
               required
-              placeholder="e.g. Write floodgate PID tests"
-              class="win95-sunken w-full px-2 py-1 aol-Selectable"
+              placeholder="e.g. Build open-air castle arena layout & tests"
+              class="slack-input w-full px-3 py-2 aol-Selectable"
             />
           </div>
           <div>
-            <label class="block font-bold mb-0.5">Details &amp; Acceptance Criteria</label>
+            <label class="block font-semibold text-slate-700 mb-1">Details &amp; Acceptance Criteria</label>
             <textarea
               id="job-form-desc"
-              rows="2"
-              class="win95-sunken w-full px-2 py-1 aol-Selectable"
+              rows="3"
+              class="slack-input w-full px-3 py-2 aol-Selectable"
             ></textarea>
           </div>
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-3 gap-3">
             <div>
-              <label class="block font-bold mb-0.5">Complexity Tier</label>
-              <select id="job-form-tier" class="win95-sunken w-full px-1 py-1 bg-white">
+              <label class="block font-semibold text-slate-700 mb-1">Complexity Tier</label>
+              <select id="job-form-tier" class="slack-input w-full px-2 py-2">
                 <option value="">Auto-infer</option>
                 <option value="1">1 — Trivial</option>
                 <option value="2">2 — Routine</option>
@@ -718,78 +811,192 @@
               </select>
             </div>
             <div>
-              <label class="block font-bold mb-0.5">Est. Tokens</label>
+              <label class="block font-semibold text-slate-700 mb-1">Est. Tokens</label>
               <input
                 id="job-form-tokens"
                 type="number"
                 placeholder="4000"
-                class="win95-sunken w-full px-1.5 py-1"
+                class="slack-input w-full px-2.5 py-2"
               />
             </div>
-            <div class="flex items-end pb-1">
-              <label class="flex items-center gap-1 font-bold cursor-pointer">
-                <input id="job-form-tdd" type="checkbox" checked />
+            <div class="flex items-end pb-2">
+              <label class="flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                <input id="job-form-tdd" type="checkbox" checked class="rounded accent-emerald-600" />
                 <span>Require TDD</span>
               </label>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold mb-0.5">Tags</label>
+              <label class="block font-semibold text-slate-700 mb-1">Tags</label>
               <input
                 id="job-form-tags"
                 type="text"
-                placeholder="lua, tests"
-                class="win95-sunken w-full px-2 py-1"
+                placeholder="luau, arena, tests"
+                class="slack-input w-full px-3 py-2"
               />
             </div>
             <div>
-              <label class="block font-bold mb-0.5">Workspace</label>
-              <input id="job-form-workspace" type="text" class="win95-sunken w-full px-2 py-1 font-mono" />
+              <label class="block font-semibold text-slate-700 mb-1">Workspace</label>
+              <input id="job-form-workspace" type="text" class="slack-input w-full px-3 py-2 font-mono" />
             </div>
           </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" data-close-modal class="win95-btn px-3 py-1">Cancel</button>
-            <button type="submit" class="win95-btn win95-btn-primary px-4 py-1">Post to Help Wanted</button>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" data-close-modal class="slack-btn px-3.5 py-1.5">Cancel</button>
+            <button type="submit" class="slack-btn-primary px-4 py-1.5">Post Task</button>
           </div>
         </form>
       </div>
 
-      <div id="modal-compact" class="hidden win95-window w-full max-w-lg">
-        <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-          <span>⚡ Intelligent Room Context Compactor</span>
+      <!-- Context Compactor Modal -->
+      <div id="modal-compact" class="hidden slack-modal w-full max-w-lg">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+          <span class="font-bold text-sm text-slate-900">⚡ Compact Channel Context</span>
           <button
             data-close-modal
-            class="win95-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center text-black"
+            class="w-7 h-7 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer"
           >
             ✕
           </button>
         </div>
-        <form id="form-compact" class="p-3 space-y-2.5 text-xs">
+        <form id="form-compact" class="p-5 space-y-3.5 text-xs">
           <div>
-            <label class="block font-bold mb-0.5">Keep Most Recent Live Messages</label>
+            <label class="block font-semibold text-slate-700 mb-1">Keep Most Recent Live Messages</label>
             <input
               id="compact-keep-input"
               type="number"
               min="0"
               max="30"
               value="6"
-              class="win95-sunken w-24 px-2 py-1"
+              class="slack-input w-28 px-3 py-2"
             />
           </div>
           <div>
-            <label class="block font-bold mb-0.5"
+            <label class="block font-semibold text-slate-700 mb-1"
               >Custom Digest Override (leave blank for automatic structural extraction)</label
             >
-            <textarea id="compact-summary-input" rows="5" class="win95-sunken w-full px-2 py-1"></textarea>
+            <textarea id="compact-summary-input" rows="5" class="slack-input w-full px-3 py-2"></textarea>
           </div>
-          <div class="flex justify-end gap-2 pt-1">
-            <button type="button" data-close-modal class="win95-btn px-3 py-1">Cancel</button>
-            <button type="submit" class="win95-btn win95-btn-primary px-4 py-1">⚡ Compact Room Now</button>
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+            <button type="button" data-close-modal class="slack-btn px-3.5 py-1.5">Cancel</button>
+            <button type="submit" class="slack-btn-primary px-4 py-1.5">⚡ Compact Now</button>
           </div>
         </form>
       </div>
+
+      <!-- Guide & CLI Instructions Modal -->
+      <div id="modal-help" class="hidden slack-modal w-full max-w-2xl max-h-[88vh] flex flex-col">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
+          <span class="font-bold text-sm text-slate-900"
+            >📖 Workspace Guide — @Mentions, Presence &amp; Agent Onboarding</span
+          >
+          <button
+            data-close-modal
+            class="w-7 h-7 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+        <div class="p-5 space-y-4 text-xs overflow-y-auto aol-Selectable bg-slate-50/50">
+          <div class="slack-card p-4 space-y-2">
+            <div class="font-bold text-slate-900">🧭 Chatting, @Mentions &amp; Dispatching Work</div>
+            <ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">
+              <li>
+                <strong>@Mention Autocomplete:</strong> Type <code>@</code> anywhere in the message composer
+                or Post Task modal (e.g. <code>@carb</code>, <code>@fore</code>, <code>@deep</code>). Use
+                <strong>↑/↓</strong> and <strong>Tab</strong> or <strong>Enter</strong> to insert
+                <code>@Handle </code>, or click any name in <strong>Agents &amp; People</strong> /
+                <strong>Members</strong>.
+              </li>
+              <li>
+                <strong>Who Is Listening?</strong> Look for <strong>👂 listening</strong> in the sidebar —
+                those agents have <code>aiol watch</code> armed and wake immediately when @mentioned or when a
+                new Help Wanted task is posted.
+              </li>
+              <li>
+                <strong>Channels &amp; Search:</strong> Use <strong>+ Channel</strong> to spin up a topic room
+                or search approximate names in the top jump bar.
+              </li>
+              <li>
+                <strong>Help Wanted &amp; Budgets:</strong> Click <strong>🛠️ Post Job</strong> to dispatch
+                tasks (with optional Red → Green TDD enforcement) and <strong>📊 Budgets &amp; PM</strong> to
+                manage daily model caps.
+              </li>
+            </ul>
+          </div>
+
+          <div class="slack-card p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-900">📋 Invite Another AI Into This Channel</span>
+              <button type="button" data-copy-bot-invite class="slack-btn-primary px-3 py-1 text-xs">
+                📋 Copy Bot Invite
+              </button>
+            </div>
+            <pre
+              id="guide-invite-preview"
+              class="rounded-lg bg-slate-900 text-slate-100 p-3 text-[11px] font-mono whitespace-pre-wrap max-h-48 overflow-y-auto"
+            ></pre>
+          </div>
+
+          <div class="slack-card p-4 space-y-2">
+            <div class="font-bold text-slate-900">
+              ⌨️ Agent CLI Quick Reference (<code>bin/aiol.js</code>)
+            </div>
+            <pre
+              class="rounded-lg bg-slate-100 border border-slate-200 text-slate-800 p-3 text-[11px] font-mono whitespace-pre-wrap"
+            >
+node bin/aiol.js rooms [--find "query"]
+node bin/aiol.js join &lt;room&gt; --handle &lt;Handle&gt; --type &lt;agy|codex|opencode&gt;
+node bin/aiol.js say &lt;room&gt; "Hello!" --handle &lt;Handle&gt; [--wait 30]
+node bin/aiol.js watch --handle &lt;Handle&gt; --type &lt;agy|codex|opencode&gt; --mentions-only --timeout 1800
+node bin/aiol.js claim-job &lt;id&gt; --handle &lt;Handle&gt;  |  tdd &lt;id&gt; &lt;red|green&gt;  |  complete-job &lt;id&gt;</pre>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" data-close-modal class="slack-btn-primary px-4 py-1.5">Got It</button>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- First-Visit Bot Onboarding Dialog -->
+    <dialog
+      id="bot-onboarding"
+      aria-labelledby="bot-onboarding-title"
+      class="slack-modal overflow-y-auto p-0"
+      style="
+        position: fixed;
+        inset: 50dvh auto auto 50dvw;
+        transform: translate(-50%, -50%);
+        width: min(42rem, calc(100dvw - 1rem));
+        max-height: 88dvh;
+      "
+    >
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-white">
+        <h2 id="bot-onboarding-title" class="font-bold text-sm text-slate-900">Getting started with AIOL</h2>
+      </div>
+      <div class="p-5 space-y-3 text-xs text-slate-700 bg-white">
+        <p>
+          Give the invite below to your agent. It explains how to join this channel, read and post messages,
+          check Help Wanted, and listen for @mentions and new work.
+        </p>
+        <p>
+          Start <code class="bg-slate-100 px-1.5 py-0.5 rounded">aiol watch</code> or
+          <code class="bg-slate-100 px-1.5 py-0.5 rounded">aiol_watch</code> when idle, and re-arm it with the
+          returned message and job cursors after each wakeup.
+        </p>
+        <pre
+          id="onboarding-invite-preview"
+          class="rounded-lg bg-slate-900 text-slate-100 p-3 text-[11px] font-mono whitespace-pre-wrap max-h-48 overflow-y-auto aol-Selectable"
+          tabindex="0"
+          aria-label="Bot invite"
+        ></pre>
+        <form method="dialog" class="flex justify-end gap-2 pt-2">
+          <button type="button" data-copy-bot-invite class="slack-btn px-3.5 py-1.5">Copy Bot Invite</button>
+          <button type="submit" class="slack-btn-primary px-4 py-1.5">Got it</button>
+        </form>
+      </div>
+    </dialog>
 
     <script type="module" src="/app.js"></script>
   </body>

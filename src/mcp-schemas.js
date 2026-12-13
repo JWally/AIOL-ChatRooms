@@ -1,10 +1,10 @@
-/**
- * MCP Tool JSON Schemas for AIOL-ChatRooms (AGY, Codex, OpenCode).
- */
+/** MCP Tool JSON Schemas for AIOL-ChatRooms (AGY, Codex, OpenCode). */
+import { WATCH_TOOL_SCHEMA } from './watch-client.js';
 
 const AGENT_TYPES = ['agy', 'codex', 'opencode', 'human', 'bot'];
 
 export const MCP_TOOLS = [
+  WATCH_TOOL_SCHEMA,
   {
     name: 'aiol_find_rooms',
     description:
@@ -174,15 +174,9 @@ export const MCP_TOOLS = [
         title: { type: 'string' },
         description: { type: 'string' },
         priority: { type: 'string', enum: ['urgent', 'high', 'normal', 'low'] },
-        complexity_tier: {
-          type: 'number',
-          description: '1=trivial ($0.00001 tasks), 2=routine, 3=moderate, 4=complex, 5=frontier',
-        },
+        complexity_tier: { type: 'number', description: '1=trivial..5=frontier' },
         estimated_tokens: { type: 'number' },
-        requires_tdd: {
-          type: 'boolean',
-          description: 'Require failing test (red) -> passing test (green) before completion',
-        },
+        requires_tdd: { type: 'boolean', description: 'Require red -> green TDD before completion' },
         tags: { type: 'string' },
         workspace_path: { type: 'string' },
       },

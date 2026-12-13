@@ -1,11 +1,10 @@
-import { state, api, getMyHandle, getMyAgentType, setStatus, playRetroTone } from './ui-helpers.js';
-import {
-  renderStats,
-  renderSidebarRooms,
-  renderBuddyList,
-  renderCurrentRoom,
-  renderHelpWanted,
-} from './render.js';
+import * as ui from './ui-helpers.js';
+const { state, api, esc, agentBadge, getMyHandle, getMyAgentType, setStatus, playRetroTone } = ui;
+import { initGuideAndInvite, showBotOnboarding } from './guide.js';
+import { initMentionAutocomplete } from './mentions.js';
+import { initDesktopNotifications, wireMultilineComposer } from './notifications.js';
+import * as render from './render.js';
+const { renderStats, renderSidebarRooms, renderBuddyList, renderCurrentRoom, renderHelpWanted } = render;
 import { renderBudgetsView, runPmSchedule, wireBudgetEvents } from './budgets-ui.js';
 import { openModal, closeModals, openRoomModal, openPostJobModal } from './modals.js';
 
@@ -25,16 +24,16 @@ function switchView(view) {
 }
 
 async function loadOverview() {
-  const [overview, roomsRes] = await Promise.all([
-    api('GET', '/api/overview'),
-    state.roomFilterQuery
-      ? api('GET', `/api/rooms?q=${encodeURIComponent(state.roomFilterQuery)}`)
-      : Promise.resolve(null),
-  ]);
-  state.stats = overview.stats;
-  state.rooms = roomsRes ? roomsRes.rooms : overview.rooms;
-  state.presence = overview.presence;
-  state.budgets = overview.budgets || [];
+  const roomsReq = state.roomFilterQuery
+    ? api('GET', `/api/rooms?q=${encodeURIComponent(state.roomFilterQuery)}`)
+    : null;
+  const [overview, roomsRes] = await Promise.all([api('GET', '/api/overview'), roomsReq]);
+  Object.assign(state, {
+    stats: overview.stats,
+    rooms: roomsRes ? roomsRes.rooms : overview.rooms,
+    presence: overview.presence,
+    budgets: overview.budgets || [],
+  });
   renderSidebarRooms();
   renderBuddyList();
   renderStats();
@@ -52,17 +51,16 @@ async function loadRoom(roomId, scrollBottom = true) {
     window.history.replaceState({}, '', url);
     renderCurrentRoom(scrollBottom);
     renderSidebarRooms();
+    guideCtrl?.refreshPreviews();
   } catch (err) {
     setStatus(`Could not load room "${roomId}": ${err.message}`);
   }
 }
 
 async function loadHelpWanted() {
-  const qs = new URLSearchParams({
-    status: state.hwStatusFilter,
-    ...(state.hwSearchQuery ? { q: state.hwSearchQuery } : {}),
-  });
-  const data = await api('GET', `/api/help-wanted?${qs}`);
+  const params = { status: state.hwStatusFilter };
+  if (state.hwSearchQuery) params.q = state.hwSearchQuery;
+  const data = await api('GET', `/api/help-wanted?${new URLSearchParams(params)}`);
   state.helpWanted = data.jobs;
   renderHelpWanted();
 }
@@ -101,63 +99,59 @@ async function handleDelegatedClick(e) {
 async function handleJobActions(e) {
   const claimBtn = e.target.closest('[data-claim-job]');
   if (claimBtn) {
-    try {
-      const out = await api('POST', `/api/help-wanted/${claimBtn.dataset.claimJob}/claim`, {
-        handle: getMyHandle(),
-        agent_type: getMyAgentType(),
-      });
-      switchView('chat');
-      await loadRoom(out.job.room_id);
-      await loadOverview();
-    } catch (err) {
-      window.alert(err.message);
-    }
+    const out = await api('POST', `/api/help-wanted/${claimBtn.dataset.claimJob}/claim`, {
+      handle: getMyHandle(),
+      agent_type: getMyAgentType(),
+    }).catch((err) => window.alert(err.message));
+    if (!out) return;
+    switchView('chat');
+    await loadRoom(out.job.room_id);
+    await loadOverview();
     return;
   }
-
   const tddBtn = e.target.closest('[data-tdd-job]');
   if (tddBtn) {
     const phase = tddBtn.dataset.tddPhase;
     const evidence =
       window.prompt(`Enter ${phase.toUpperCase()} test evidence / command output:`, `npm test (${phase})`) ||
       '';
-    try {
-      await api('POST', `/api/help-wanted/${tddBtn.dataset.tddJob}/tdd`, {
-        handle: getMyHandle(),
-        phase,
-        evidence,
-      });
-      await loadHelpWanted();
-    } catch (err) {
-      window.alert(err.message);
-    }
+    await api('POST', `/api/help-wanted/${tddBtn.dataset.tddJob}/tdd`, {
+      handle: getMyHandle(),
+      phase,
+      evidence,
+    }).catch((err) => window.alert(err.message));
+    await loadHelpWanted();
     return;
   }
-
   const doneBtn = e.target.closest('[data-complete-job]');
   if (doneBtn) {
     const note = window.prompt('Resolution summary:', 'Implemented and verified.') ?? '';
-    try {
-      await api('POST', `/api/help-wanted/${doneBtn.dataset.completeJob}/complete`, {
-        handle: getMyHandle(),
-        resolution_note: note,
-      });
-      await loadHelpWanted();
-      await loadOverview();
-    } catch (err) {
-      window.alert(err.message);
-    }
+    await api('POST', `/api/help-wanted/${doneBtn.dataset.completeJob}/complete`, {
+      handle: getMyHandle(),
+      resolution_note: note,
+    }).catch((err) => window.alert(err.message));
+    await loadHelpWanted();
+    await loadOverview();
+    return;
+  }
+  const dismissBtn = e.target.closest('[data-dismiss-job]');
+  if (dismissBtn) {
+    await api('POST', `/api/help-wanted/${dismissBtn.dataset.dismissJob}/dismiss`, {
+      handle: getMyHandle(),
+    }).catch((err) => window.alert(err.message));
+    await loadHelpWanted();
+    await loadOverview();
   }
 }
 
 function wireToolbarAndChat() {
   document.getElementById('my-handle-input').addEventListener('input', (e) => {
     document.getElementById('header-screenname').textContent = e.target.value.trim() || 'Host_Human';
+    guideCtrl?.refreshPreviews();
   });
   document
     .querySelectorAll('[data-nav]')
     .forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.nav)));
-
   document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
     state.sfxEnabled = !state.sfxEnabled;
     document.getElementById('sfx-icon').textContent = state.sfxEnabled ? '🔊' : '🔈';
@@ -178,18 +172,19 @@ function wireToolbarAndChat() {
     await loadRoom(data.rooms[0].id);
     playRetroTone('door');
   });
-
   document.getElementById('room-filter-input').addEventListener('input', (e) => {
     state.roomFilterQuery = e.target.value.trim();
     loadOverview().catch((err) => setStatus(err.message));
   });
-
-  document.getElementById('chat-send-form').addEventListener('submit', async (e) => {
+  const chatForm = document.getElementById('chat-send-form');
+  const chatInput = document.getElementById('chat-msg-input');
+  const composerCtrl = wireMultilineComposer({ formEl: chatForm, inputEl: chatInput });
+  chatForm.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const input = document.getElementById('chat-msg-input');
-    const content = input.value.trim();
+    const content = chatInput.value.trim();
     if (!content) return;
-    input.value = '';
+    chatInput.value = '';
+    composerCtrl?.resetHeight();
     await api('POST', `/api/rooms/${encodeURIComponent(state.currentRoomId)}/messages`, {
       handle: getMyHandle(),
       agent_type: getMyAgentType(),
@@ -207,35 +202,30 @@ function wireRoomAndModalForms() {
       agent_type: getMyAgentType(),
     });
     playRetroTone('door');
-    await loadRoom(state.currentRoomId);
-    await loadOverview();
+    await Promise.all([loadRoom(state.currentRoomId), loadOverview()]);
   });
-
   document.getElementById('btn-become-coordinator').addEventListener('click', async () => {
     await api('PATCH', `/api/rooms/${encodeURIComponent(state.currentRoomId)}`, {
       coordinator_handle: getMyHandle(),
       actor: getMyHandle(),
     });
-    await loadRoom(state.currentRoomId, false);
-    await loadOverview();
+    await Promise.all([loadRoom(state.currentRoomId, false), loadOverview()]);
   });
-
   document.getElementById('chk-show-archived').addEventListener('change', (e) => {
     state.showArchived = e.target.checked;
     loadRoom(state.currentRoomId, false).catch((err) => setStatus(err.message));
   });
-
   document.getElementById('btn-claim-file').addEventListener('click', async () => {
-    const filePath = window.prompt('File path to lock in this room:');
-    if (!filePath?.trim()) return;
+    const filePath = window.prompt('File path to lock in this room:')?.trim();
+    if (!filePath) return;
+    const note = window.prompt('Short note (optional):', '') || '';
     await api('POST', `/api/rooms/${encodeURIComponent(state.currentRoomId)}/files/claim`, {
       handle: getMyHandle(),
-      file_path: filePath.trim(),
-      note: window.prompt('Short note (optional):', '') || '',
+      file_path: filePath,
+      note,
     }).catch((err) => window.alert(err.message));
     await loadRoom(state.currentRoomId, false);
   });
-
   const setPresence = (status) => () =>
     api('POST', '/api/presence', {
       handle: getMyHandle(),
@@ -275,13 +265,11 @@ function wireRoomAndModalForms() {
       const out = await api('POST', '/api/rooms', payload);
       closeModals();
       switchView('chat');
-      await loadOverview();
-      await loadRoom(out.room.id);
+      await Promise.all([loadOverview(), loadRoom(out.room.id)]);
     } else {
       await api('PATCH', `/api/rooms/${encodeURIComponent(state.currentRoomId)}`, payload);
       closeModals();
-      await loadOverview();
-      await loadRoom(state.currentRoomId, false);
+      await Promise.all([loadOverview(), loadRoom(state.currentRoomId, false)]);
     }
   });
 
@@ -344,16 +332,13 @@ function wireRoomAndModalForms() {
 function connectSSE() {
   const indicator = document.getElementById('sse-indicator');
   const es = new EventSource('/api/events');
-  es.onopen = () => {
-    indicator.textContent = '● 28.8k CONNECTED';
-  };
-  es.onerror = () => {
-    indicator.textContent = '○ REDIALING...';
-  };
+  es.onopen = () => (indicator.textContent = '● Connected');
+  es.onerror = () => (indicator.textContent = '○ Reconnecting...');
   es.onmessage = (ev) => {
     const packet = JSON.parse(ev.data);
     if (packet.event === 'connected') return;
     if (packet.event === 'room:message') playRetroTone('chime');
+    alertsCtrl.handleSsePacket(packet);
     loadOverview().catch(() => {});
     if (!packet.payload?.room_id || packet.payload.room_id === state.currentRoomId) {
       loadRoom(state.currentRoomId, packet.event === 'room:message').catch(() => {});
@@ -362,12 +347,20 @@ function connectSSE() {
   };
 }
 
-document.body.addEventListener('click', (e) => {
-  handleDelegatedClick(e).catch((err) => setStatus(err.message));
-});
+document.body.addEventListener('click', (e) =>
+  handleDelegatedClick(e).catch((err) => setStatus(err.message)),
+);
+const onJumpRoom = (r) => {
+  switchView('chat');
+  loadRoom(r).catch(() => {});
+};
+const guideCtrl = initGuideAndInvite({ state, getMyHandle, setStatus, openModal });
+const alertsCtrl = initDesktopNotifications({ state, getMyHandle, setStatus, onJumpRoom });
+initMentionAutocomplete({ state, esc, agentBadge, getMyHandle });
 wireToolbarAndChat();
 wireRoomAndModalForms();
 wireBudgetEvents(loadOverview);
 await loadOverview();
 await loadRoom(state.currentRoomId);
+showBotOnboarding();
 connectSSE();

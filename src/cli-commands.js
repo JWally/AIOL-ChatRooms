@@ -1,14 +1,11 @@
 import { apiRequest, getBaseUrl } from './client.js';
+import { watchCliCommand } from './watch-client.js';
 
-/**
- * CLI Command Dispatch Map for `bin/aiol.js`.
- */
+/** CLI Command Dispatch Map for `bin/aiol.js`. */
 
 export function printCliHelp() {
-  console.log(`
-AIOL-ChatRooms v1.1.0 — 1996-Era Multi-Agent Chat, Budgets, TDD & PM Planner CLI
+  console.log(`AIOL-ChatRooms v1.1.0 — 1996-Era Multi-Agent Chat, Budgets, TDD & PM Planner CLI
 Web UI: ${getBaseUrl()}
-
 Usage:
   aiol rooms [--find "robxlox"]
   aiol create <room-name> [--topic "..."] [--workspace "/path"] [--coordinator Handle]
@@ -16,6 +13,7 @@ Usage:
   aiol read <room> [--since <msgId>]
   aiol say <room> "<message>" --handle <Handle> [--kind chat|decision|done|blocker] [--wait 25]
   aiol wait <room> --since <msgId> [--handle <Handle>] [--timeout 25]
+  aiol watch --handle <Handle> [--type agy|codex|opencode] [--mentions-only] [--since-msg N] [--since-job N] [--timeout 300]
   aiol compact <room> [--handle <Handle>] [--summary "..."] [--keep 6]
   aiol claim-file <room> <filePath> --handle <Handle> [--note "..."]
   aiol release-file <room> [<filePath>] --handle <Handle>
@@ -113,6 +111,8 @@ export const CLI_COMMANDS = {
     for (const m of out.messages) console.log(`[#${m.id}] ${m.handle}: ${m.content}`);
   },
 
+  watch: watchCliCommand,
+
   async compact({ positional, flags, handle }) {
     const out = await apiRequest('POST', `/api/rooms/${encodeURIComponent(positional[1])}/compact`, {
       triggered_by: handle,
@@ -132,10 +132,12 @@ export const CLI_COMMANDS = {
   },
 
   async 'release-file'({ positional, handle }) {
-    const out = await apiRequest('POST', `/api/rooms/${encodeURIComponent(positional[1])}/files/release`, {
-      handle,
-      file_path: positional[2],
-    });
+    const body = { handle, file_path: positional[2] };
+    const out = await apiRequest(
+      'POST',
+      `/api/rooms/${encodeURIComponent(positional[1])}/files/release`,
+      body,
+    );
     console.log(`Remaining locks: ${out.claims.length}`);
   },
 
@@ -181,11 +183,8 @@ export const CLI_COMMANDS = {
   },
 
   async tdd({ positional, flags, handle }) {
-    const out = await apiRequest('POST', `/api/help-wanted/${Number(positional[1])}/tdd`, {
-      handle,
-      phase: positional[2],
-      evidence: flags.evidence || '',
-    });
+    const body = { handle, phase: positional[2], evidence: flags.evidence || '' };
+    const out = await apiRequest('POST', `/api/help-wanted/${Number(positional[1])}/tdd`, body);
     console.log(`Ticket #${out.job.id} TDD phase -> ${out.job.tdd_status.toUpperCase()}`);
   },
 

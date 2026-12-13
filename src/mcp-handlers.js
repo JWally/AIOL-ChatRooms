@@ -1,8 +1,7 @@
 import { apiRequest, getBaseUrl } from './client.js';
+import { handleMcpWatch } from './watch-client.js';
 
-/**
- * Modular MCP Tool Handlers for AIOL-ChatRooms.
- */
+/** Modular MCP Tool Handlers for AIOL-ChatRooms. */
 
 function textReply(text) {
   return { content: [{ type: 'text', text }] };
@@ -76,6 +75,8 @@ function formatBudgetLine(b) {
 }
 
 export const TOOL_HANDLERS = {
+  aiol_watch: handleMcpWatch,
+
   async aiol_find_rooms(args) {
     const q = args.query ? `?q=${encodeURIComponent(args.query)}` : '';
     const data = await apiRequest('GET', `/api/rooms${q}`);
@@ -182,10 +183,8 @@ export const TOOL_HANDLERS = {
   },
 
   async aiol_release_file(args, ctx) {
-    const data = await apiRequest('POST', `/api/rooms/${encodeURIComponent(args.room)}/files/release`, {
-      handle: ctx.handle,
-      file_path: args.file_path,
-    });
+    const body = { handle: ctx.handle, file_path: args.file_path };
+    const data = await apiRequest('POST', `/api/rooms/${encodeURIComponent(args.room)}/files/release`, body);
     return textReply(`🔓 Released lock(s). Remaining locks in room: ${data.claims.length}.`);
   },
 
@@ -248,11 +247,8 @@ export const TOOL_HANDLERS = {
   },
 
   async aiol_help_wanted_tdd(args, ctx) {
-    const data = await apiRequest('POST', `/api/help-wanted/${Number(args.job_id)}/tdd`, {
-      handle: ctx.handle,
-      phase: args.phase,
-      evidence: args.evidence || '',
-    });
+    const body = { handle: ctx.handle, phase: args.phase, evidence: args.evidence || '' };
+    const data = await apiRequest('POST', `/api/help-wanted/${Number(args.job_id)}/tdd`, body);
     return textReply(`🧪 Updated TDD status for #${data.job.id} -> ${data.job.tdd_status.toUpperCase()}.`);
   },
 

@@ -20,6 +20,14 @@ import {
   resetAgentBudgetWindow,
 } from './db-budgets.js';
 import {
+  computeOverviewStats,
+  createHookTracker,
+  cullStaleHelpWanted,
+  dismissHelpWantedTicket,
+  listResolvedPresence,
+  listResolvedRoomMembers,
+} from './presence-health.js';
+import {
   createHelpWantedTicket,
   listHelpWantedTickets,
   claimHelpWantedTicket,
@@ -49,8 +57,14 @@ function nowIso() {
 }
 
 export class AiolStore {
-  constructor(dbPath = process.env.AIOL_DB_PATH || DEFAULT_DB_PATH) {
+  constructor(dbPath = process.env.AIOL_DB_PATH || DEFAULT_DB_PATH, opts = {}) {
     this.dbPath = dbPath;
+    this.hooks = createHookTracker({
+      graceMs: opts.hookGraceMs,
+      ttlMs: opts.presenceTtlMs,
+      helpWantedTtlMs: opts.helpWantedTtlMs,
+      onHookExpired: opts.onHookExpired,
+    });
     if (dbPath !== ':memory:') {
       fs.mkdirSync(path.dirname(dbPath), { recursive: true });
     }
@@ -59,6 +73,10 @@ export class AiolStore {
     this.db.pragma('foreign_keys = ON');
     initDatabaseSchema(this.db);
     this.ensureLobby();
+  }
+
+  trackHook(handle) {
+    return this.hooks.acquire(handle);
   }
 
   ensureLobby() {
@@ -108,6 +126,7 @@ export class AiolStore {
   }
 
   listRooms({ query = '', includeArchived = false } = {}) {
+    cullStaleHelpWanted(this);
     const sql = includeArchived
       ? 'SELECT * FROM rooms ORDER BY updated_at DESC'
       : "SELECT * FROM rooms WHERE status = 'active' ORDER BY updated_at DESC";
@@ -134,13 +153,10 @@ export class AiolStore {
           context_health: computeContextHealth(room, activeMsgs),
         };
       });
-
     if (query && String(query).trim()) return rankRooms(query, enriched, 0.35);
-    return enriched.sort((a, b) => {
-      if (a.id === TOWN_SQUARE_ID) return -1;
-      if (b.id === TOWN_SQUARE_ID) return 1;
-      return b.updated_at.localeCompare(a.updated_at);
-    });
+    return enriched.sort((a, b) =>
+      a.id === TOWN_SQUARE_ID ? -1 : b.id === TOWN_SQUARE_ID ? 1 : b.updated_at.localeCompare(a.updated_at),
+    );
   }
 
   createRoom(opts = {}) {
@@ -153,11 +169,7 @@ export class AiolStore {
   }
 
   getRoomMembers(roomId) {
-    return this.db
-      .prepare(
-        "SELECT rm.room_id, rm.handle, rm.role AS room_role, rm.joined_at, rm.last_read_msg_id, COALESCE(p.agent_type, 'bot') AS agent_type, COALESCE(p.status, 'online') AS status, COALESCE(p.capacity_note, '') AS capacity_note, p.last_seen_at FROM room_members rm LEFT JOIN presence p ON p.handle = rm.handle WHERE rm.room_id = ? ORDER BY CASE WHEN rm.role = 'coordinator' THEN 0 ELSE 1 END, rm.joined_at ASC",
-      )
-      .all(roomId);
+    return listResolvedRoomMembers(this, roomId);
   }
 
   joinRoom(opts) {
@@ -254,23 +266,19 @@ export class AiolStore {
     return this.db.prepare('SELECT * FROM presence WHERE handle = ?').get(cleanHandle);
   }
 
-  listPresence({ status = '' } = {}) {
-    if (status)
-      return this.db
-        .prepare('SELECT * FROM presence WHERE status = ? ORDER BY last_seen_at DESC')
-        .all(status);
-    return this.db
-      .prepare(
-        "SELECT * FROM presence ORDER BY CASE status WHEN 'idle' THEN 0 WHEN 'coordinating' THEN 1 WHEN 'listening' THEN 2 WHEN 'working' THEN 3 ELSE 4 END, last_seen_at DESC",
-      )
-      .all();
+  listPresence(opts = {}) {
+    return listResolvedPresence(this, opts);
   }
 
   createHelpWanted(opts) {
     return createHelpWantedTicket(this, opts, nowIso());
   }
   listHelpWanted(opts) {
+    cullStaleHelpWanted(this);
     return listHelpWantedTickets(this, opts);
+  }
+  dismissHelpWanted(opts) {
+    return dismissHelpWantedTicket(this, opts);
   }
   claimHelpWanted(opts) {
     return claimHelpWantedTicket(this, opts, nowIso());
@@ -304,31 +312,6 @@ export class AiolStore {
   }
 
   getOverviewStats() {
-    const compactionSavings = this.db
-      .prepare(
-        'SELECT COALESCE(SUM(raw_tokens_archived), 0) AS archived, COALESCE(SUM(summary_tokens), 0) AS summaries FROM rooms',
-      )
-      .get();
-    const idleAgents = this.db
-      .prepare("SELECT * FROM presence WHERE status = 'idle' ORDER BY last_seen_at DESC")
-      .all();
-    const spentTodayUsd = this.listBudgets().reduce((sum, b) => sum + b.spent_today_usd, 0);
-
-    return {
-      active_rooms: this.db.prepare("SELECT COUNT(*) AS c FROM rooms WHERE status = 'active'").get().c,
-      open_help_wanted: this.db.prepare("SELECT COUNT(*) AS c FROM help_wanted WHERE status = 'open'").get()
-        .c,
-      claimed_help_wanted: this.db
-        .prepare("SELECT COUNT(*) AS c FROM help_wanted WHERE status = 'claimed'")
-        .get().c,
-      idle_agents_count: idleAgents.length,
-      idle_agents: idleAgents,
-      online_roster_count: this.listPresence().length,
-      total_messages: this.db.prepare('SELECT COUNT(*) AS c FROM messages').get().c,
-      tokens_archived: compactionSavings.archived,
-      summary_tokens: compactionSavings.summaries,
-      net_tokens_saved: Math.max(0, compactionSavings.archived - compactionSavings.summaries),
-      spent_today_usd: Number(spentTodayUsd.toFixed(6)),
-    };
+    return computeOverviewStats(this);
   }
 }

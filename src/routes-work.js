@@ -1,8 +1,6 @@
 import { planSprintWork, recommendAssignee } from './planner.js';
 
-/**
- * Express routes for Help Wanted, TDD lifecycle, Presence, Budgets, & PM Work Planner.
- */
+/** Express routes for Help Wanted, TDD lifecycle, Presence, Budgets, & PM Work Planner. */
 
 const EVENT_HW_UPDATED = 'help_wanted:updated';
 const EVENT_ROOM_MESSAGE = 'room:message';
@@ -141,19 +139,12 @@ function registerHelpWantedRoutes(app, { store, bus, broadcast }) {
 }
 
 function registerBudgetAndPlannerRoutes(app, { store, broadcast }) {
-  app.get('/api/budgets', (_req, res) => {
-    res.json({ budgets: store.listBudgets() });
-  });
-
+  app.get('/api/budgets', (_req, res) => res.json({ budgets: store.listBudgets() }));
   app.get('/api/budgets/:handle', (req, res) => {
     const budget = store.getBudget(req.params.handle);
-    if (!budget) {
-      res.status(404).json({ error: `No budget profile for ${req.params.handle}` });
-      return;
-    }
-    res.json({ budget });
+    if (!budget) return res.status(404).json({ error: `No budget profile for ${req.params.handle}` });
+    return res.json({ budget });
   });
-
   app.post('/api/budgets', (req, res) => {
     try {
       const budget = store.upsertBudget(req.body);
@@ -182,26 +173,21 @@ function registerBudgetAndPlannerRoutes(app, { store, broadcast }) {
   });
 
   app.post('/api/budgets/:handle/reset', (req, res) => {
-    const budget = store.resetBudget({
-      handle: req.params.handle,
-      scope: req.body.scope || 'daily',
-    });
+    const budget = store.resetBudget({ handle: req.params.handle, scope: req.body.scope || 'daily' });
     broadcast(EVENT_BUDGET_UPDATED, { budget });
     res.json({ budget });
   });
 
   app.post('/api/planner/recommend', (req, res) => {
-    const agents = store.listBudgets();
-    const rec = recommendAssignee(req.body, agents);
-    res.json(rec);
+    res.json(recommendAssignee(req.body, store.listBudgets()));
   });
 
   app.post('/api/planner/schedule', (req, res) => {
     const agents = req.body.agents || store.listBudgets();
-    const tasks =
-      Array.isArray(req.body.tasks) && req.body.tasks.length > 0
-        ? req.body.tasks
-        : store.listHelpWanted({ status: 'open', roomId: req.body.room_id || '' });
+    const hasCustom = Array.isArray(req.body.tasks) && req.body.tasks.length > 0;
+    const tasks = hasCustom
+      ? req.body.tasks
+      : store.listHelpWanted({ status: 'open', roomId: req.body.room_id || '' });
     res.json(planSprintWork({ tasks, agents }));
   });
 }
@@ -210,6 +196,20 @@ export function registerWorkRoutes(app, ctx) {
   const { store, broadcast } = ctx;
   registerHelpWantedRoutes(app, ctx);
   registerBudgetAndPlannerRoutes(app, ctx);
+
+  app.post('/api/help-wanted/:id/dismiss', (req, res) => {
+    try {
+      const job = store.dismissHelpWanted({
+        jobId: req.params.id,
+        handle: req.body.handle || 'Host_Human',
+        note: req.body.note || '',
+      });
+      broadcast(EVENT_HW_UPDATED, { job });
+      res.json({ job });
+    } catch (err) {
+      res.status(404).json({ error: err.message });
+    }
+  });
 
   app.get('/api/presence', (req, res) => {
     res.json({ presence: store.listPresence({ status: String(req.query.status || '') }) });

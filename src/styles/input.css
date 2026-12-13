@@ -2,132 +2,305 @@
 
 @layer base {
   :root {
-    --win-gray: #c0c0c0;
-    --win-gray-light: #dfdfdf;
-    --win-gray-dark: #808080;
-    --win-black: #000000;
-    --win-white: #ffffff;
-    --aol-navy: #000080;
-    --aol-blue: #1084d0;
-    --aol-desktop: #3a6ea5;
-    --aol-cream: #ffffe1;
+    --slack-topbar: #2b092f;
+    --slack-sidebar: #3f0e40;
+    --slack-sidebar-dark: #350d36;
+    --slack-sidebar-border: rgba(255, 255, 255, 0.1);
+    --slack-sidebar-text: #d5c7d7;
+    --slack-sidebar-muted: #ab95ae;
+    --slack-active-blue: #1164a3;
+    --slack-green: #007a5a;
+    --slack-green-hover: #148567;
+    --slack-presence: #2bac76;
+    --slack-canvas: #ffffff;
+    --slack-surface: #f8fafc;
+    --slack-border: #e2e8f0;
+    --slack-text: #1d1c1d;
+    --slack-muted: #616061;
   }
 
   body {
-    font-family: 'Tahoma', 'MS Sans Serif', 'Verdana', 'Geneva', sans-serif;
-    font-size: 12px;
-    background-color: var(--aol-desktop);
-    color: #000000;
-    user-select: none;
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    background-color: var(--slack-canvas);
+    color: var(--slack-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Authentic Windows 95 / 1996 AOL 3.0 3D Bevels */
-.win95-window {
-  background-color: #c0c0c0;
-  border-top: 2px solid #ffffff;
-  border-left: 2px solid #ffffff;
-  border-right: 2px solid #000000;
-  border-bottom: 2px solid #000000;
-  box-shadow:
-    inset -1px -1px 0 #808080,
-    inset 1px 1px 0 #dfdfdf,
-    3px 3px 0 rgba(0, 0, 0, 0.35);
+/* Top Global Search & Navigation Bar */
+.slack-topbar {
+  background-color: var(--slack-topbar);
+  border-bottom: 1px solid var(--slack-sidebar-border);
+  color: #f3ecf4;
 }
 
-.win95-raised {
-  background-color: #c0c0c0;
-  border-top: 2px solid #ffffff;
-  border-left: 2px solid #ffffff;
-  border-right: 2px solid #404040;
-  border-bottom: 2px solid #404040;
-  box-shadow: inset -1px -1px 0 #808080;
-}
-
-.win95-sunken {
-  background-color: #ffffff;
-  border-top: 2px solid #808080;
-  border-left: 2px solid #808080;
-  border-right: 2px solid #ffffff;
-  border-bottom: 2px solid #ffffff;
-  box-shadow: inset 1px 1px 0 #000000;
-}
-
-.win95-sunken-gray {
-  background-color: #d4d0c8;
-  border-top: 1px solid #808080;
-  border-left: 1px solid #808080;
-  border-right: 1px solid #ffffff;
-  border-bottom: 1px solid #ffffff;
-}
-
-.win95-btn {
-  background-color: #c0c0c0;
-  border-top: 2px solid #ffffff;
-  border-left: 2px solid #ffffff;
-  border-right: 2px solid #000000;
-  border-bottom: 2px solid #000000;
-  box-shadow: inset -1px -1px 0 #808080;
-  color: #000000;
+.slack-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #dbcde0;
   cursor: pointer;
-  transition: none;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
 }
 
-.win95-btn:hover {
-  background-color: #cccccc;
-}
-
-.win95-btn:active,
-.win95-btn-active {
-  border-top: 2px solid #000000;
-  border-left: 2px solid #000000;
-  border-right: 2px solid #ffffff;
-  border-bottom: 2px solid #ffffff;
-  box-shadow: inset 1px 1px 0 #808080;
-  background-color: #b5b5b5;
-  transform: translate(1px, 1px);
-}
-
-.win95-btn-primary {
-  outline: 1px solid #000000;
-  font-weight: 700;
-}
-
-.win95-titlebar {
-  background: linear-gradient(90deg, #000080 0%, #1084d0 100%);
+.slack-nav-pill:hover {
+  background-color: rgba(255, 255, 255, 0.1);
   color: #ffffff;
-  font-weight: 700;
-  letter-spacing: 0.2px;
 }
 
-.win95-titlebar-inactive {
-  background: linear-gradient(90deg, #808080 0%, #b5b5b5 100%);
-  color: #dfdfdf;
+.slack-nav-pill.win95-btn-active {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Left Aubergine Workspace Sidebar */
+.slack-sidebar {
+  background: linear-gradient(180deg, var(--slack-sidebar) 0%, var(--slack-sidebar-dark) 100%);
+  color: var(--slack-sidebar-text);
+  border-right: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.slack-sidebar-input {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  color: #ffffff;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+
+.slack-sidebar-input::placeholder {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.slack-sidebar-input:focus {
+  outline: none;
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.slack-channel-row {
+  border-radius: 6px;
+  padding: 0.35rem 0.55rem;
+  cursor: pointer;
+  color: var(--slack-sidebar-text);
+  transition:
+    background-color 100ms ease,
+    color 100ms ease;
+}
+
+.slack-channel-row:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.slack-channel-row-active {
+  background-color: var(--slack-active-blue) !important;
+  color: #ffffff !important;
+}
+
+.slack-sidebar-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  color: #f4edf5;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.slack-sidebar-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Main White Surface Controls, Buttons & Inputs */
+.slack-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: #1e293b;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.slack-btn:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.slack-btn.win95-btn-active {
+  background-color: #1164a3;
+  border-color: #1164a3;
+  color: #ffffff;
+}
+
+.slack-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background-color: var(--slack-green);
+  border: 1px solid var(--slack-green);
+  border-radius: 7px;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.slack-btn-primary:hover {
+  background-color: var(--slack-green-hover);
+  border-color: var(--slack-green-hover);
+}
+
+.slack-input {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: #0f172a;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.slack-input:focus {
+  outline: none;
+  border-color: var(--slack-active-blue);
+  box-shadow: 0 0 0 3px rgba(17, 100, 163, 0.14);
+}
+
+.slack-card {
+  background-color: #ffffff;
+  border: 1px solid var(--slack-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.slack-modal {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow:
+    0 20px 25px -5px rgba(15, 23, 42, 0.18),
+    0 8px 10px -6px rgba(15, 23, 42, 0.1);
+  overflow: hidden;
+}
+
+/* Message Stream, Avatars & @Mentions */
+.slack-msg-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  transition: background-color 90ms ease;
+}
+
+.slack-composer-input {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.45;
+}
+
+.slack-msg-row:hover {
+  background-color: #f8fafc;
+}
+
+.slack-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  font-size: 12px;
   font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.02em;
+}
+
+.slack-mention {
+  background-color: #e8f5fa;
+  color: #1264a3;
+  font-weight: 600;
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+}
+
+.slack-badge {
+  padding: 0.1rem 0.375rem;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.slack-pill {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.slack-composer {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.slack-composer:focus-within {
+  border-color: #64748b;
+  box-shadow: 0 0 0 3px rgba(17, 100, 163, 0.1);
 }
 
 .aol-Selectable {
   user-select: text;
 }
 
-/* Classic 90s Scrollbars */
+/* Clean Modern Scrollbars */
 ::-webkit-scrollbar {
-  width: 15px;
-  height: 15px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: repeating-conic-gradient(#dfdfdf 0% 25%, #ffffff 0% 50%) 50% / 4px 4px;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background-color: #c0c0c0;
-  border-top: 2px solid #ffffff;
-  border-left: 2px solid #ffffff;
-  border-right: 2px solid #000000;
-  border-bottom: 2px solid #000000;
+  background-color: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
 }
-
-.aol-desktop-pattern {
-  background-color: #2f5f8f;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 0);
-  background-size: 12px 12px;
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(100, 116, 139, 0.45);
+}
+.slack-sidebar ::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+.slack-sidebar ::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(255, 255, 255, 0.36);
 }

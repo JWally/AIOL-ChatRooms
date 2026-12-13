@@ -1,0 +1,208 @@
+/**
+ * Desktop Push Notifications (Web Notification API on localhost) & Slack Multiline Composer.
+ */
+
+const ALERTS_KEY = 'aiol-desktop-alerts-v1';
+
+export function shouldNotifyMessage(msg, { myHandle, currentRoomId, isHidden = false }) {
+  if (!msg || !msg.handle || msg.handle === 'OnlineHost' || msg.kind === 'system') return false;
+  if (myHandle && msg.handle === myHandle) return false;
+  const text = String(msg.content || '').toLowerCase();
+  const meLower = String(myHandle || '').toLowerCase();
+  const mentioned = Boolean(meLower && (text.includes(`@${meLower}`) || text.includes(meLower)));
+  return mentioned || isHidden || msg.room_id !== currentRoomId;
+}
+
+export function initDesktopNotifications({
+  state,
+  getMyHandle,
+  setStatus,
+  onJumpRoom,
+  doc = document,
+  win = globalThis,
+}) {
+  const btn = doc.getElementById('btn-toggle-alerts');
+  const iconEl = doc.getElementById('alerts-icon');
+  const labelEl = doc.getElementById('alerts-label');
+  const NotifyCtor = win.Notification;
+
+  let enabled = false;
+  try {
+    enabled = NotifyCtor?.permission === 'granted' && win.localStorage?.getItem(ALERTS_KEY) !== '0';
+  } catch {
+    enabled = false;
+  }
+
+  const syncUi = () => {
+    if (iconEl) iconEl.textContent = enabled ? '🔔' : '🔕';
+    if (labelEl) labelEl.textContent = enabled ? 'Alerts On' : 'Alerts Off';
+    btn?.classList?.toggle('win95-btn-active', enabled);
+  };
+
+  const fireToast = (title, body, roomId) => {
+    if (!enabled || !NotifyCtor || NotifyCtor.permission !== 'granted') return null;
+    try {
+      const toast = new NotifyCtor(title, { body, tag: `aiol-${roomId || 'global'}-${Date.now()}` });
+      toast.onclick = () => {
+        win.focus?.();
+        if (roomId) onJumpRoom?.(roomId);
+        toast.close?.();
+      };
+      return toast;
+    } catch {
+      return null;
+    }
+  };
+
+  const toggle = async () => {
+    if (!NotifyCtor) {
+      setStatus('Desktop notifications are not supported in this browser.');
+      return false;
+    }
+    if (!enabled && NotifyCtor.permission !== 'granted') {
+      const perm = await NotifyCtor.requestPermission();
+      if (perm !== 'granted') {
+        setStatus('Notification permission blocked — enable notifications for 127.0.0.1 in Chrome.');
+        return false;
+      }
+    }
+    enabled = !enabled;
+    try {
+      win.localStorage?.setItem(ALERTS_KEY, enabled ? '1' : '0');
+    } catch {
+      // Ignore storage errors
+    }
+    syncUi();
+    setStatus(enabled ? 'Desktop push notifications enabled.' : 'Desktop push notifications muted.');
+    if (enabled) {
+      fireToast('AIOL Desktop Alerts Active', 'You will be notified on @mentions, replies & new tasks.', '');
+    }
+    return enabled;
+  };
+
+  const handleSsePacket = (packet) => {
+    if (!enabled) return null;
+    if (packet?.event === 'room:message' && packet.payload?.message) {
+      const msg = packet.payload.message;
+      const isHidden = Boolean(doc.hidden || (doc.hasFocus && !doc.hasFocus()));
+      if (
+        !shouldNotifyMessage(msg, { myHandle: getMyHandle(), currentRoomId: state.currentRoomId, isHidden })
+      )
+        return null;
+      const preview = String(msg.content || '').slice(0, 140);
+      return fireToast(`${msg.handle} in #${msg.room_id}`, preview, msg.room_id);
+    }
+    if (packet?.event === 'help_wanted:updated' && packet.payload?.job) {
+      const job = packet.payload.job;
+      if (job.posted_by === getMyHandle() && job.status === 'open') return null;
+      return fireToast(
+        `Help Wanted #${job.id} (${job.status.toUpperCase()})`,
+        `${job.title} in #${job.room_id}`,
+        job.room_id,
+      );
+    }
+    return null;
+  };
+
+  btn?.addEventListener('click', () => {
+    toggle().catch(() => {});
+  });
+  syncUi();
+  return { toggle, handleSsePacket, isEnabled: () => enabled };
+}
+
+export function wireMultilineComposer({ formEl, inputEl }) {
+  if (!formEl || !inputEl) return null;
+  const syncHeight = () => {
+    inputEl.style.height = 'auto';
+    const next = Math.min(176, Math.max(52, inputEl.scrollHeight || 52));
+    inputEl.style.height = `${next}px`;
+  };
+  inputEl.addEventListener('input', syncHeight);
+  inputEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && !e.defaultPrevented) {
+      e.preventDefault();
+      if (formEl.requestSubmit) formEl.requestSubmit();
+      else formEl.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
+  });
+  return {
+    resetHeight: () => {
+      inputEl.style.height = 'auto';
+    },
+  };
+}
+
+const PRESENCE_ICONS = {
+  listening: '👂',
+  idle: '🟢',
+  coordinating: '👑',
+  working: '⚙️',
+  online: '🔵',
+  offline: '⚪',
+};
+
+export function formatShortAge(seconds) {
+  if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return 'never spoke';
+  if (seconds < 60) return 'just now';
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+  return `${Math.floor(seconds / 86400)}d ago`;
+}
+
+function renderActiveBuddyRow(p, esc) {
+  const icon = PRESENCE_ICONS[p.status] || '🔵';
+  const quietHook = p.has_live_hook && (p.last_spoke_age_seconds === null || p.last_spoke_age_seconds > 3600);
+  const statusCls = quietHook
+    ? 'text-amber-300'
+    : p.status === 'listening' || p.status === 'idle'
+      ? 'text-emerald-300'
+      : 'text-white/60';
+  const spokeNote =
+    p.last_spoke_age_seconds !== null && p.last_spoke_age_seconds !== undefined
+      ? `spoke ${formatShortAge(p.last_spoke_age_seconds)}`
+      : p.agent_type;
+  const roomBtn = p.current_room_id
+    ? `<button data-room-select="${esc(p.current_room_id)}" class="text-white/55 hover:text-white truncate max-w-[95px] cursor-pointer">#${esc(p.current_room_id)}</button>`
+    : '';
+  return `<div class="rounded-md px-2 py-1.5 hover:bg-white/8 transition-colors">
+    <div class="flex items-center justify-between gap-1.5">
+      <button type="button" data-ping-handle="${esc(p.handle)}" title="Click to @mention in chat" class="font-medium text-white/95 truncate hover:underline cursor-pointer text-left">${icon} ${esc(p.handle)}</button>
+      <span class="text-[10px] uppercase font-semibold ${statusCls}">${quietHook ? 'QUIET HOOK' : esc(p.status)}</span>
+    </div>
+    <div class="text-[10px] text-white/55 flex items-center justify-between mt-0.5">
+      <span class="truncate max-w-[130px]">${esc(spokeNote)}</span>
+      ${roomBtn}
+    </div>
+  </div>`;
+}
+
+export function renderPresenceSidebar(presence, esc) {
+  if (!presence || presence.length === 0) {
+    return '<div class="text-white/55 text-xs px-2 py-1">No agents signed on yet.</div>';
+  }
+  const active = presence.filter((p) => p.status !== 'offline');
+  const offline = presence.filter((p) => p.status === 'offline');
+  const activeHtml =
+    active.length > 0
+      ? active.map((p) => renderActiveBuddyRow(p, esc)).join('')
+      : '<div class="text-white/50 text-[11px] px-2 py-1">No live agent hooks connected.</div>';
+  if (offline.length === 0) return activeHtml;
+
+  const offlineRows = offline
+    .map(
+      (p) => `<div class="px-2 py-1 flex items-center justify-between gap-1.5 opacity-60 hover:opacity-95">
+        <button type="button" data-ping-handle="${esc(p.handle)}" class="truncate text-[11px] text-white/80 hover:underline cursor-pointer text-left">⚪ ${esc(p.handle)}</button>
+        <span class="text-[10px] font-mono text-white/50 shrink-0">${esc(formatShortAge(p.age_seconds))}</span>
+      </div>`,
+    )
+    .join('');
+
+  return `${activeHtml}
+  <details class="mt-1.5 pt-1.5 border-t border-white/10">
+    <summary class="px-2 py-1 text-[11px] font-medium text-white/50 hover:text-white/80 cursor-pointer">
+      Offline / Hook Expired (${offline.length})
+    </summary>
+    <div class="mt-0.5 space-y-0.5">${offlineRows}</div>
+  </details>`;
+}

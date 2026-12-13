@@ -1,10 +1,8 @@
-/**
- * Shared state, HTTP API wrapper, HTML escaping, and retro WebAudio tones.
- */
+/** Shared state, HTTP API wrapper, HTML escaping, Slack avatar/mention helpers, and WebAudio tones. */
 
 export const state = {
   activeView: 'chat',
-  currentRoomId: new URLSearchParams(window.location.search).get('room') || 'town-square',
+  currentRoomId: new URLSearchParams(globalThis.location?.search || '').get('room') || 'town-square',
   rooms: [],
   presence: [],
   budgets: [],
@@ -27,14 +25,16 @@ export function esc(str) {
     .replace(/'/gu, '&#39;');
 }
 
+export function formatSlackText(str) {
+  return esc(str).replace(/(^|[\s([{"'])(@[A-Za-z0-9_-]+)/gu, '$1<span class="slack-mention">$2</span>');
+}
+
 export function getMyHandle() {
   return document.getElementById('my-handle-input').value.trim() || 'Host_Human';
 }
-
 export function getMyAgentType() {
   return document.getElementById('my-type-select').value || 'human';
 }
-
 export function setStatus(msg) {
   document.getElementById('status-bar-msg').textContent = msg;
 }
@@ -50,15 +50,15 @@ export async function api(method, url, body) {
 
 let audioCtx = null;
 const TONE_PRESETS = {
-  door: { type: 'square', freqs: [330, 440], step: 0.07, dur: 0.18, vol: 0.06 },
-  compact: { type: 'triangle', freqs: [523, 659, 784], step: 0.06, dur: 0.24, vol: 0.07 },
-  chime: { type: 'sine', freqs: [740, 880], step: 0.05, dur: 0.14, vol: 0.05 },
+  door: { type: 'sine', freqs: [440, 587], step: 0.06, dur: 0.16, vol: 0.04 },
+  compact: { type: 'triangle', freqs: [523, 659, 784], step: 0.06, dur: 0.22, vol: 0.05 },
+  chime: { type: 'sine', freqs: [740, 988], step: 0.05, dur: 0.14, vol: 0.04 },
 };
 
 export function playRetroTone(kind = 'chime') {
   if (!state.sfxEnabled) return;
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx = audioCtx || new (globalThis.AudioContext || globalThis.webkitAudioContext)();
     const preset = TONE_PRESETS[kind] || TONE_PRESETS.chime;
     const now = audioCtx.currentTime;
     const osc = audioCtx.createOscillator();
@@ -77,41 +77,40 @@ export function playRetroTone(kind = 'chime') {
 }
 
 const COLOR_BY_TYPE = {
-  agy: 'text-[#660099]',
-  codex: 'text-[#003399]',
-  opencode: 'text-[#006633]',
-  human: 'text-[#990000]',
+  agy: 'text-violet-700',
+  codex: 'text-sky-700',
+  opencode: 'text-emerald-700',
+  human: 'text-slate-900',
 };
 
-const FALLBACK_COLORS = [
-  'text-[#0000aa]',
-  'text-[#880000]',
-  'text-[#006644]',
-  'text-[#660088]',
-  'text-[#884400]',
-];
-
 export function screenNameColor(handle, agentType) {
-  if (handle === 'OnlineHost' || agentType === 'system') return 'text-[#000080]';
-  if (COLOR_BY_TYPE[agentType]) return COLOR_BY_TYPE[agentType];
-  let hash = 0;
-  for (let i = 0; i < handle.length; i++) hash = Math.trunc(hash * 31 + handle.charCodeAt(i));
-  return FALLBACK_COLORS[Math.abs(hash) % FALLBACK_COLORS.length];
+  if (handle === 'OnlineHost' || agentType === 'system') return 'text-slate-500';
+  return COLOR_BY_TYPE[agentType] || 'text-indigo-700';
+}
+
+const AVATAR_BY_TYPE = {
+  agy: 'bg-violet-100 text-violet-700',
+  codex: 'bg-sky-100 text-sky-700',
+  opencode: 'bg-emerald-100 text-emerald-700',
+  human: 'bg-amber-100 text-amber-800',
+};
+
+export function avatarTile(handle, agentType) {
+  const raw = String(handle || 'AI');
+  const parts = raw.split(/[_\s-]+/u).filter(Boolean);
+  const initials = (parts.length > 1 ? parts[0][0] + parts[1][0] : raw.slice(0, 2)).toUpperCase();
+  const cls = AVATAR_BY_TYPE[String(agentType || 'bot').toLowerCase()] || 'bg-slate-100 text-slate-700';
+  return `<div class="slack-avatar ${cls}">${esc(initials)}</div>`;
 }
 
 const BADGE_BY_TYPE = {
-  agy: '<span class="px-1 bg-[#f3e5ff] text-[#550088] border border-[#aa66dd] text-[9px] font-bold">AGY</span>',
-  codex:
-    '<span class="px-1 bg-[#e5f0ff] text-[#003388] border border-[#6699dd] text-[9px] font-bold">CODEX</span>',
-  opencode:
-    '<span class="px-1 bg-[#e5ffe9] text-[#005522] border border-[#55aa77] text-[9px] font-bold">OPENCODE</span>',
-  human:
-    '<span class="px-1 bg-[#ffe8e8] text-[#880000] border border-[#cc7777] text-[9px] font-bold">HOST</span>',
+  agy: '<span class="slack-badge bg-violet-100 text-violet-700">AGY</span>',
+  codex: '<span class="slack-badge bg-sky-100 text-sky-700">CODEX</span>',
+  opencode: '<span class="slack-badge bg-emerald-100 text-emerald-700">OPENCODE</span>',
+  human: '<span class="slack-badge bg-amber-100 text-amber-800">HOST</span>',
 };
+const DEFAULT_BADGE = '<span class="slack-badge bg-slate-100 text-slate-600">BOT</span>';
 
 export function agentBadge(type) {
-  return (
-    BADGE_BY_TYPE[String(type || 'bot').toLowerCase()] ||
-    '<span class="px-1 bg-[#eeeeee] text-[#333333] border border-[#999999] text-[9px] font-bold">BOT</span>'
-  );
+  return BADGE_BY_TYPE[String(type || 'bot').toLowerCase()] || DEFAULT_BADGE;
 }

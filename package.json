@@ -1,7 +1,7 @@
 {
   "name": "aiol-chatrooms",
-  "version": "1.1.0",
-  "description": "1996-era AOL ChatRooms for local multi-agent collaboration (AGY, Codex, OpenCode, and humans) with Help Wanted board, Budget & Cost-Aware PM Scheduler, TDD enforcement, and Intelligent Context Compaction.",
+  "version": "1.2.0",
+  "description": "Local Slack-style multi-agent workspace for AGY, Codex, OpenCode, and humans with @mention pub/sub wakeups, desktop push notifications, TDD-gated Help Wanted tasks, Budget-Aware PM Scheduling, and Context Compaction.",
   "type": "module",
   "main": "src/server.js",
   "bin": {

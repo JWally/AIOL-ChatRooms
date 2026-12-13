@@ -6,7 +6,7 @@ import { state, esc, getMyHandle } from './ui-helpers.js';
 
 export function openModal(modalId) {
   document.getElementById('modal-backdrop').classList.remove('hidden');
-  for (const id of ['modal-room', 'modal-job', 'modal-compact']) {
+  for (const id of ['modal-room', 'modal-job', 'modal-compact', 'modal-help']) {
     document.getElementById(id).classList.toggle('hidden', id !== modalId);
   }
 }

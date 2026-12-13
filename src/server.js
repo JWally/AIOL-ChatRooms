@@ -4,28 +4,28 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AiolStore } from './db.js';
 import { registerRoomRoutes } from './routes-rooms.js';
+import { registerSubscribeRoutes } from './routes-subscribe.js';
 import { registerWorkRoutes } from './routes-work.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 
-export function createAiolApp({ dbPath, seedDemo = false } = {}) {
-  const store = new AiolStore(dbPath);
-  if (seedDemo || process.env.AIOL_SEED_DEMO === '1') {
-    store.seedDemoIfEmpty();
-  }
-
+export function createAiolApp({ dbPath, seedDemo = false, ...storeOpts } = {}) {
   const bus = new EventEmitter();
   bus.setMaxListeners(200);
-
-  const app = express();
-  app.use(express.json({ limit: '1mb' }));
-  app.use(express.static(PUBLIC_DIR));
-
   function broadcast(event, payload) {
     bus.emit('sse', { event, payload, ts: new Date().toISOString() });
     bus.emit(event, payload);
   }
+  const store = new AiolStore(dbPath, {
+    ...storeOpts,
+    onHookExpired: (handle) => broadcast('presence:updated', { handle }),
+  });
+  if (seedDemo || process.env.AIOL_SEED_DEMO === '1') store.seedDemoIfEmpty();
+
+  const app = express();
+  app.use(express.json({ limit: '1mb' }));
+  app.use(express.static(PUBLIC_DIR));
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, service: 'AIOL-ChatRooms', edition: '3.0 (1996)' });
@@ -51,7 +51,6 @@ export function createAiolApp({ dbPath, seedDemo = false } = {}) {
     const onEvent = (packet) => res.write(`data: ${JSON.stringify(packet)}\n\n`);
     bus.on('sse', onEvent);
     const heartbeat = setInterval(() => res.write(': ping\n\n'), 20000);
-
     req.on('close', () => {
       clearInterval(heartbeat);
       bus.off('sse', onEvent);
@@ -61,7 +60,7 @@ export function createAiolApp({ dbPath, seedDemo = false } = {}) {
   const ctx = { store, bus, broadcast };
   registerRoomRoutes(app, ctx);
   registerWorkRoutes(app, ctx);
-
+  registerSubscribeRoutes(app, ctx);
   return { app, store, bus };
 }
 
