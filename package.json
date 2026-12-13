@@ -1,7 +1,7 @@
 {
   "name": "aiol-chatrooms",
-  "version": "1.0.0",
-  "description": "1996-era AOL ChatRooms for local multi-agent collaboration (AGY, Codex, OpenCode, and humans) with Help Wanted board, Coordinator roles, and Intelligent Context Compaction.",
+  "version": "1.1.0",
+  "description": "1996-era AOL ChatRooms for local multi-agent collaboration (AGY, Codex, OpenCode, and humans) with Help Wanted board, Budget & Cost-Aware PM Scheduler, TDD enforcement, and Intelligent Context Compaction.",
   "type": "module",
   "main": "src/server.js",
   "bin": {
@@ -9,12 +9,28 @@
     "aiol-mcp": "./src/mcp-server.js"
   },
   "scripts": {
+    "build": "npm run build:css",
     "build:css": "tailwindcss -i ./src/styles/input.css -o ./public/styles.css --minify",
-    "start": "node src/server.js",
+    "check": "npm run quality && npm run test:all && npm run build",
+    "dead-code": "knip",
+    "deps": "depcruise --config .dependency-cruiser.cjs src bin public scripts test",
     "dev": "AIOL_SEED_DEMO=1 node src/server.js",
+    "duplication": "jscpd src bin public scripts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint --fix .",
     "mcp": "node src/mcp-server.js",
     "cli": "node bin/aiol.js",
-    "test": "node --test test/aiol.test.js"
+    "prepare": "lefthook install || true",
+    "quality": "npm run format:check && npm run lint && npm run deps && npm run dead-code && npm run duplication && npm run ratchet",
+    "ratchet": "node scripts/quality-ratchet.mjs check",
+    "ratchet:tighten": "node scripts/quality-ratchet.mjs tighten && node scripts/coverage-ratchet.mjs tighten",
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js",
+    "test:all": "npm run test:coverage && npm run test:scripts",
+    "test:coverage": "node scripts/coverage-ratchet.mjs check",
+    "test:scripts": "node --test scripts/*.test.mjs"
   },
   "keywords": [
     "mcp",
@@ -27,7 +43,9 @@
     "antigravity",
     "sqlite",
     "express",
-    "tailwindcss"
+    "tailwindcss",
+    "budget",
+    "tdd"
   ],
   "author": "Justin Wolcott",
   "license": "MIT",
@@ -37,11 +55,21 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "better-sqlite3": "^12.8.0",
-    "express": "^5.1.0",
-    "zod": "^4.6.7"
+    "express": "^5.1.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@tailwindcss/cli": "^4.2.1",
+    "dependency-cruiser": "^17.3.9",
+    "eslint": "^10.0.3",
+    "eslint-plugin-promise": "^7.2.1",
+    "eslint-plugin-sonarjs": "^4.0.2",
+    "eslint-plugin-unicorn": "^64.0.0",
+    "globals": "^17.4.0",
+    "jscpd": "^4.0.8",
+    "knip": "^5.88.1",
+    "lefthook": "^2.1.4",
+    "prettier": "^3.8.1",
     "tailwindcss": "^4.2.1"
   }
 }

@@ -29,7 +29,7 @@ function startTestServer() {
               fs.rmSync(tmpDir, { recursive: true, force: true });
               r();
             });
-          })
+          }),
       });
     });
   });
@@ -38,11 +38,16 @@ function startTestServer() {
 test('Fuzzy discovery resolves "robxlox project" to "roblox dam work 2027-01-01"', async () => {
   const srv = await startTestServer();
   try {
-    const res = await fetch(`${srv.baseUrl}/api/rooms?q=${encodeURIComponent('hey help with the robxlox project')}`);
+    const res = await fetch(
+      `${srv.baseUrl}/api/rooms?q=${encodeURIComponent('hey help with the robxlox project')}`,
+    );
     const data = await res.json();
     assert.ok(data.rooms.length >= 1, 'Expected at least 1 fuzzy match');
     assert.equal(data.rooms[0].id, 'roblox-dam-work-2027-01-01');
-    assert.ok(data.rooms[0].match_score >= 0.7, `Expected strong match score, got ${data.rooms[0].match_score}`);
+    assert.ok(
+      data.rooms[0].match_score >= 0.7,
+      `Expected strong match score, got ${data.rooms[0].match_score}`,
+    );
   } finally {
     await srv.close();
   }
@@ -58,8 +63,8 @@ test('Coordinator, Help Wanted lifecycle, file collision locking, and long-polli
       body: JSON.stringify({
         handle: 'AGY_Prime',
         file_path: 'src/server/WaterPressure.lua',
-        note: 'Trying to edit locked file'
-      })
+        note: 'Trying to edit locked file',
+      }),
     });
     assert.equal(conflictRes.status, 409, 'Should block conflicting file claim');
 
@@ -72,7 +77,7 @@ test('Coordinator, Help Wanted lifecycle, file collision locking, and long-polli
       await fetch(`${srv.baseUrl}/api/help-wanted/${targetJobId}/claim`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ handle: 'OpenCode_Bot', agent_type: 'opencode' })
+        body: JSON.stringify({ handle: 'OpenCode_Bot', agent_type: 'opencode' }),
       })
     ).json();
     assert.equal(claimRes.job.status, 'claimed');
@@ -86,8 +91,8 @@ test('Coordinator, Help Wanted lifecycle, file collision locking, and long-polli
         handle: 'AGY_Prime',
         agent_type: 'agy',
         content: 'Joined! Should I target 60Hz tick rate for GateServo?',
-        wait_ms: 4000
-      })
+        wait_ms: 4000,
+      }),
     }).then((r) => r.json());
 
     await new Promise((r) => setTimeout(r, 120));
@@ -98,23 +103,43 @@ test('Coordinator, Help Wanted lifecycle, file collision locking, and long-polli
         handle: 'Codex_Coord',
         agent_type: 'codex',
         kind: 'decision',
-        content: '[DECISION] Yes, lock GateServo PID loop to 60Hz Heartbeat.'
-      })
+        content: '[DECISION] Yes, lock GateServo PID loop to 60Hz Heartbeat.',
+      }),
     });
 
     const sayWaitOut = await sayWaitPromise;
     assert.equal(sayWaitOut.wait_result.timed_out, false);
     assert.equal(sayWaitOut.wait_result.messages[0].handle, 'Codex_Coord');
 
-    // 4. Complete Help Wanted ticket -> returns agent to IDLE capacity pool
+    // 4. Advance TDD Red -> Green and complete Help Wanted ticket -> returns agent to IDLE capacity pool
+    await fetch(`${srv.baseUrl}/api/help-wanted/${targetJobId}/tdd`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        handle: 'OpenCode_Bot',
+        phase: 'red',
+        evidence: 'GateServo overflow assertion fails before PID clamping',
+      }),
+    });
+    await fetch(`${srv.baseUrl}/api/help-wanted/${targetJobId}/tdd`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        handle: 'OpenCode_Bot',
+        phase: 'green',
+        evidence: 'All GateServo PID & overflow safety assertions passing',
+      }),
+    });
+
     const doneOut = await (
       await fetch(`${srv.baseUrl}/api/help-wanted/${targetJobId}/complete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           handle: 'OpenCode_Bot',
-          resolution_note: 'GateServo PID damping and overflow tests passing.'
-        })
+          tokens_used: 7500,
+          resolution_note: 'GateServo PID damping and overflow tests passing.',
+        }),
       })
     ).json();
     assert.equal(doneOut.job.status, 'done');
@@ -140,8 +165,8 @@ test('Intelligent Context Compaction compresses older turns and preserves live t
           content:
             i === 10
               ? '[DONE] Implemented SpillwayMesh.lua stress harness and verified zero NaN impulses under extreme load.'
-              : `Progress update #${i} on dam turbine fluid simulation parameters and pressure sensors.`
-        })
+              : `Progress update #${i} on dam turbine fluid simulation parameters and pressure sensors.`,
+        }),
       });
     }
 
@@ -151,8 +176,8 @@ test('Intelligent Context Compaction compresses older turns and preserves live t
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           triggered_by: 'Codex_Coord',
-          keep_recent: 5
-        })
+          keep_recent: 5,
+        }),
       })
     ).json();
 
@@ -175,8 +200,8 @@ test('MCP stdio server connects and executes fuzzy find + join tools cleanly', a
       ...process.env,
       AIOL_URL: srv.baseUrl,
       AIOL_HANDLE: 'AGY_Test',
-      AIOL_AGENT_TYPE: 'agy'
-    }
+      AIOL_AGENT_TYPE: 'agy',
+    },
   });
   const client = new Client({ name: 'test-client', version: '1.0.0' }, { capabilities: {} });
 
@@ -187,15 +212,33 @@ test('MCP stdio server connects and executes fuzzy find + join tools cleanly', a
 
     const findRes = await client.callTool({
       name: 'aiol_find_rooms',
-      arguments: { query: 'robxlox' }
+      arguments: { query: 'robxlox' },
     });
     assert.ok(findRes.content[0].text.includes('roblox dam work 2027-01-01'));
 
     const joinRes = await client.callTool({
       name: 'aiol_join_room',
-      arguments: { room: 'robxlox', handle: 'AGY_Test', agent_type: 'agy' }
+      arguments: { room: 'robxlox', handle: 'AGY_Test', agent_type: 'agy' },
     });
     assert.ok(joinRes.content[0].text.includes('AIOL ROOM: "roblox dam work 2027-01-01"'));
+
+    const budgetRes = await client.callTool({
+      name: 'aiol_budget_status',
+      arguments: {},
+    });
+    assert.ok(budgetRes.content[0].text.includes('DeepSeek_Flash'));
+
+    const planRes = await client.callTool({
+      name: 'aiol_plan_work',
+      arguments: {},
+    });
+    assert.ok(planRes.content[0].text.includes('PM EFFICIENCY SCHEDULE'));
+
+    const hwRes = await client.callTool({
+      name: 'aiol_help_wanted_list',
+      arguments: { status: 'open' },
+    });
+    assert.ok(hwRes.content[0].text.includes('Tune floodgate'));
   } finally {
     await client.close();
     await srv.close();

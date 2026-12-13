@@ -1,167 +1,182 @@
 /**
  * Intelligent Context Compaction Engine for AIOL-ChatRooms.
- *
- * Zero API keys required:
- * 1. Agents already in a room (Coordinator / AGY / Codex / OpenCode) can submit
- *    LLM-authored structured digests via `compact_room`.
- * 2. Built-in structural auto-compactor extracts decisions, completed work,
- *    file artifacts, blockers, and participant states while stripping join/leave
- *    chatter and keeping the freshest N turns live.
  */
 
 export const COMPACTION_MSG_THRESHOLD = 22;
 export const COMPACTION_TOKEN_THRESHOLD = 2000;
 export const DEFAULT_KEEP_RECENT = 6;
 
+const FILE_REGEX =
+  /(?:[\w.-]+\/)+[\w.-]+\.[a-z0-9]{1,6}|\b[\w-]+\.(?:js|ts|tsx|jsx|py|lua|rb|go|rs|sql|md|json|sh|css|html)\b/giu;
+
+const NOISE_PHRASES = ['entered the room', 'left the room', 'is now idle', 'compacted room'];
+
 export function estimateTokens(text = '') {
   if (!text) return 0;
   return Math.max(1, Math.ceil(String(text).length / 3.8));
 }
 
-const FILE_REGEX = /(?:[\w.-]+\/)+[\w.-]+\.[a-z0-9]{1,6}|\b[\w-]+\.(?:js|ts|tsx|jsx|py|lua|rb|go|rs|sql|md|json|sh|css|html)\b/gi;
-
 function cleanLine(str, maxLen = 200) {
-  const oneLine = String(str).replace(/\s+/g, ' ').trim();
-  if (oneLine.length <= maxLen) return oneLine;
-  return `${oneLine.slice(0, maxLen - 1)}…`;
+  const oneLine = String(str).replace(/\s+/gu, ' ').trim();
+  return oneLine.length <= maxLen ? oneLine : `${oneLine.slice(0, maxLen - 1)}…`;
+}
+
+function isSystemNoise(msg, lower) {
+  if (msg.kind !== 'system' && msg.handle !== 'OnlineHost') return false;
+  return NOISE_PHRASES.some((phrase) => lower.includes(phrase));
 }
 
 function classifyMessage(msg) {
   const text = String(msg.content || '').trim();
   const lower = text.toLowerCase();
 
-  if (msg.kind === 'system' || msg.handle === 'OnlineHost') {
-    if (
-      lower.includes('entered the room') ||
-      lower.includes('left the room') ||
-      lower.includes('is now idle') ||
-      lower.includes('compacted room')
-    ) {
-      return 'noise';
-    }
-  }
-
-  if (msg.kind === 'decision' || /^\[decision\]/i.test(text) || /\b(decided|agreed|let's go with|architecture:|plan:)\b/i.test(text)) {
+  if (isSystemNoise(msg, lower)) return 'noise';
+  if (
+    msg.kind === 'decision' ||
+    /^\[decision\]/iu.test(text) ||
+    /\b(decided|agreed|let's go with|architecture:|plan:)\b/iu.test(text)
+  ) {
     return 'decision';
   }
-  if (msg.kind === 'blocker' || /^\[blocker\]/i.test(text) || /\b(blocker|blocked by|failing|broken|bug:|error:)\b/i.test(text)) {
+  if (
+    msg.kind === 'blocker' ||
+    /^\[blocker\]/iu.test(text) ||
+    /\b(blocker|blocked by|failing|broken|bug:|error:)\b/iu.test(text)
+  ) {
     return 'blocker';
   }
-  if (msg.kind === 'done' || /^\[(done|shipped|complete)\]/i.test(text) || /\b(completed|finished|implemented|fixed|merged|verified|tests pass)\b/i.test(text)) {
+  if (
+    msg.kind === 'done' ||
+    /^\[(done|shipped|complete)\]/iu.test(text) ||
+    /\b(completed|finished|implemented|fixed|merged|verified|tests pass)\b/iu.test(text)
+  ) {
     return 'done';
   }
-  if (msg.role === 'coordinator') {
-    return 'coordinator';
-  }
-  return 'general';
+  return msg.role === 'coordinator' ? 'coordinator' : 'general';
 }
 
-/**
- * Build a deterministic, token-efficient context digest from raw messages + previous summary.
- */
-export function buildStructuralSummary({
-  room,
-  previousSummary = '',
-  messagesToCompact = [],
-  fileClaims = [],
-  openJobs = []
-}) {
-  const decisions = [];
-  const completed = [];
-  const blockers = [];
-  const coordinatorNotes = [];
-  const touchedFiles = new Set();
-  const latestByParticipant = new Map();
+function collectBuckets(messagesToCompact) {
+  const buckets = {
+    decisions: [],
+    completed: [],
+    blockers: [],
+    coordinatorNotes: [],
+    touchedFiles: new Set(),
+    latestByParticipant: new Map(),
+  };
+
+  const bucketTargets = {
+    decision: buckets.decisions,
+    done: buckets.completed,
+    blocker: buckets.blockers,
+    coordinator: buckets.coordinatorNotes,
+  };
 
   for (const msg of messagesToCompact) {
-    const matches = String(msg.content || '').match(FILE_REGEX);
-    if (matches) {
-      for (const f of matches) touchedFiles.add(f);
-    }
+    const matches = String(msg.content || '').match(FILE_REGEX) || [];
+    for (const file of matches) buckets.touchedFiles.add(file);
 
-    const bucket = classifyMessage(msg);
-    if (bucket === 'noise') continue;
+    const kind = classifyMessage(msg);
+    if (kind === 'noise') continue;
 
-    const entry = `${msg.handle}: ${cleanLine(msg.content, 180)}`;
-    if (bucket === 'decision') decisions.push(entry);
-    else if (bucket === 'done') completed.push(entry);
-    else if (bucket === 'blocker') blockers.push(entry);
-    else if (bucket === 'coordinator') coordinatorNotes.push(entry);
+    const target = bucketTargets[kind];
+    if (target) target.push(`${msg.handle}: ${cleanLine(msg.content, 180)}`);
 
     if (msg.handle !== 'OnlineHost' && msg.kind !== 'system') {
-      latestByParticipant.set(msg.handle, cleanLine(msg.content, 130));
+      buckets.latestByParticipant.set(msg.handle, cleanLine(msg.content, 130));
     }
   }
+  return buckets;
+}
 
-  const lines = [];
-  lines.push(`### Compacted Room Briefing: ${room.name}`);
-  if (room.topic) lines.push(`- **Topic:** ${cleanLine(room.topic, 180)}`);
-  if (room.workspace_path) lines.push(`- **Workspace:** \`${room.workspace_path}\``);
-  if (room.coordinator_handle) lines.push(`- **Coordinator:** ${room.coordinator_handle}`);
-
-  if (previousSummary && previousSummary.trim()) {
-    // Keep prior carried-over digest concise so repeated compactions stay bounded.
-    const priorCleaned = previousSummary
-      .split('\n')
-      .filter((l) => !l.startsWith('### Compacted Room Briefing:') && !l.startsWith('- **Topic:**') && !l.startsWith('- **Workspace:**') && !l.startsWith('- **Coordinator:**'))
-      .join('\n')
-      .trim();
-    if (priorCleaned) {
-      lines.push('\n#### Prior Context');
-      lines.push(cleanLine(priorCleaned, 650));
-    }
+function appendBulletSection(lines, heading, items, limit = 6) {
+  if (items.length === 0) return;
+  lines.push(`\n#### ${heading}`);
+  for (const item of items.slice(-limit)) {
+    lines.push(`- ${item}`);
   }
+}
 
-  if (coordinatorNotes.length > 0 || decisions.length > 0) {
-    lines.push('\n#### Key Decisions & Directives');
-    for (const item of [...decisions, ...coordinatorNotes].slice(-6)) {
-      lines.push(`- ${item}`);
-    }
-  }
+function extractPriorContext(previousSummary) {
+  if (!previousSummary || !previousSummary.trim()) return '';
+  const skipPrefixes = [
+    '### Compacted Room Briefing:',
+    '- **Topic:**',
+    '- **Workspace:**',
+    '- **Coordinator:**',
+  ];
+  return previousSummary
+    .split('\n')
+    .filter((line) => !skipPrefixes.some((prefix) => line.startsWith(prefix)))
+    .join('\n')
+    .trim();
+}
 
-  if (completed.length > 0) {
-    lines.push('\n#### Completed Work');
-    for (const item of completed.slice(-6)) {
-      lines.push(`- ${item}`);
-    }
-  }
-
-  if (blockers.length > 0) {
-    lines.push('\n#### Blockers & Watchouts');
-    for (const item of blockers.slice(-4)) {
-      lines.push(`- ${item}`);
-    }
-  }
-
+function appendArtifactsAndJobs(lines, touchedFiles, fileClaims, openJobs) {
   if (touchedFiles.size > 0 || fileClaims.length > 0) {
     lines.push('\n#### Files & Active Locks');
     if (touchedFiles.size > 0) {
-      lines.push(`- **Referenced:** ${Array.from(touchedFiles).slice(0, 12).map((f) => `\`${f}\``).join(', ')}`);
+      const fileList = Array.from(touchedFiles)
+        .slice(0, 12)
+        .map((f) => `\`${f}\``)
+        .join(', ');
+      lines.push(`- **Referenced:** ${fileList}`);
     }
     for (const claim of fileClaims.slice(0, 8)) {
-      lines.push(`- **Locked:** \`${claim.file_path}\` by **${claim.handle}**${claim.note ? ` (${claim.note})` : ''}`);
+      const suffix = claim.note ? ` (${claim.note})` : '';
+      lines.push(`- **Locked:** \`${claim.file_path}\` by **${claim.handle}**${suffix}`);
     }
   }
 
   if (openJobs.length > 0) {
     lines.push('\n#### Open Help Wanted Tickets');
     for (const job of openJobs.slice(0, 5)) {
-      lines.push(`- [#${job.id} ${job.priority.toUpperCase()}] ${job.title}${job.claimed_by ? ` (claimed by ${job.claimed_by})` : ' (UNCLAIMED)'}`);
+      const owner = job.claimed_by ? ` (claimed by ${job.claimed_by})` : ' (UNCLAIMED)';
+      lines.push(`- [#${job.id} ${job.priority.toUpperCase()}] ${job.title}${owner}`);
     }
+  }
+}
+
+export function buildStructuralSummary({
+  room,
+  previousSummary = '',
+  messagesToCompact = [],
+  fileClaims = [],
+  openJobs = [],
+}) {
+  const buckets = collectBuckets(messagesToCompact);
+  const lines = [`### Compacted Room Briefing: ${room.name}`];
+
+  if (room.topic) lines.push(`- **Topic:** ${cleanLine(room.topic, 180)}`);
+  if (room.workspace_path) lines.push(`- **Workspace:** \`${room.workspace_path}\``);
+  if (room.coordinator_handle) lines.push(`- **Coordinator:** ${room.coordinator_handle}`);
+
+  const priorCleaned = extractPriorContext(previousSummary);
+  if (priorCleaned) {
+    lines.push('\n#### Prior Context', cleanLine(priorCleaned, 650));
   }
 
-  if (latestByParticipant.size > 0) {
-    lines.push('\n#### Last Known Status by Participant');
-    for (const [handle, lastMsg] of latestByParticipant.entries()) {
-      lines.push(`- **${handle}:** ${lastMsg}`);
-    }
-  }
+  appendBulletSection(lines, 'Key Decisions & Directives', [
+    ...buckets.decisions,
+    ...buckets.coordinatorNotes,
+  ]);
+  appendBulletSection(lines, 'Completed Work', buckets.completed);
+  appendBulletSection(lines, 'Blockers & Watchouts', buckets.blockers, 4);
+  appendArtifactsAndJobs(lines, buckets.touchedFiles, fileClaims, openJobs);
+
+  const participantItems = Array.from(buckets.latestByParticipant.entries()).map(
+    ([handle, lastMsg]) => `**${handle}:** ${lastMsg}`,
+  );
+  appendBulletSection(lines, 'Last Known Status by Participant', participantItems, 10);
 
   return lines.join('\n');
 }
 
 export function computeContextHealth(room, activeMessages) {
-  const activeTokens = activeMessages.reduce((sum, m) => sum + (m.est_tokens || estimateTokens(m.content)), 0);
+  const activeTokens = activeMessages.reduce(
+    (sum, m) => sum + (m.est_tokens || estimateTokens(m.content)),
+    0,
+  );
   const summaryTokens = room.summary_tokens || estimateTokens(room.compacted_summary || '');
   const archivedTokens = room.raw_tokens_archived || 0;
   const totalRawEquivalent = archivedTokens + activeTokens;
@@ -170,8 +185,7 @@ export function computeContextHealth(room, activeMessages) {
   const savedPct = totalRawEquivalent > 0 ? Math.round((savedTokens / totalRawEquivalent) * 100) : 0;
 
   const needsCompaction =
-    activeMessages.length >= COMPACTION_MSG_THRESHOLD ||
-    activeTokens >= COMPACTION_TOKEN_THRESHOLD;
+    activeMessages.length >= COMPACTION_MSG_THRESHOLD || activeTokens >= COMPACTION_TOKEN_THRESHOLD;
 
   return {
     active_messages: activeMessages.length,
@@ -184,6 +198,6 @@ export function computeContextHealth(room, activeMessages) {
     needs_compaction: needsCompaction,
     recommendation: needsCompaction
       ? `Room has ${activeMessages.length} live messages (~${activeTokens} tokens). Call compact_room to compress older turns for optimal context.`
-      : 'Context window is lean and optimal.'
+      : 'Context window is lean and optimal.',
   };
 }

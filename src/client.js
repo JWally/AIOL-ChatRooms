@@ -17,7 +17,7 @@ export function getBaseUrl() {
 async function pingServer(baseUrl) {
   try {
     const res = await fetch(`${baseUrl}/api/health`, {
-      signal: AbortSignal.timeout(1200)
+      signal: AbortSignal.timeout(1200),
     });
     return res.ok;
   } catch {
@@ -25,7 +25,7 @@ async function pingServer(baseUrl) {
   }
 }
 
-export async function ensureServerRunning() {
+async function ensureServerRunning() {
   const baseUrl = getBaseUrl();
   if (await pingServer(baseUrl)) return baseUrl;
 
@@ -36,7 +36,7 @@ export async function ensureServerRunning() {
     const child = spawn(process.execPath, [SERVER_SCRIPT], {
       detached: true,
       stdio: ['ignore', logFd, logFd],
-      env: { ...process.env }
+      env: { ...process.env },
     });
     child.unref();
 
@@ -54,7 +54,7 @@ export async function apiRequest(method, endpoint, body = undefined, timeoutMs =
   const opts = {
     method,
     headers: { 'Content-Type': 'application/json' },
-    signal: AbortSignal.timeout(timeoutMs)
+    signal: AbortSignal.timeout(timeoutMs),
   };
   if (body !== undefined) {
     opts.body = JSON.stringify(body);

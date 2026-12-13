@@ -1,0 +1,8 @@
+{
+  "format": ["javascript"],
+  "ignore": ["**/*.test.js", "**/*.test.mjs", "**/node_modules/**", "**/data/**"],
+  "minLines": 8,
+  "minTokens": 60,
+  "reporters": ["console"],
+  "threshold": 2
+}

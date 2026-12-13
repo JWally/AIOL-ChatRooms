@@ -1,0 +1,137 @@
+{
+  "version": 1,
+  "files": {
+    "src/cli-commands.js": {
+      "fileLines": 253,
+      "functionLines": 26,
+      "cyclomaticComplexity": 9,
+      "cognitiveComplexity": 7
+    },
+    "src/client.js": {
+      "fileLines": 69,
+      "functionLines": 23,
+      "cyclomaticComplexity": 6,
+      "cognitiveComplexity": 7
+    },
+    "src/compactor.js": {
+      "fileLines": 203,
+      "functionLines": 34,
+      "cyclomaticComplexity": 13,
+      "cognitiveComplexity": 14
+    },
+    "src/db-budgets.js": {
+      "fileLines": 147,
+      "functionLines": 58,
+      "cyclomaticComplexity": 12,
+      "cognitiveComplexity": 6
+    },
+    "src/db-rooms.js": {
+      "fileLines": 343,
+      "functionLines": 93,
+      "cyclomaticComplexity": 18,
+      "cognitiveComplexity": 7
+    },
+    "src/db-schema.js": {
+      "fileLines": 270,
+      "functionLines": 143,
+      "cyclomaticComplexity": 3,
+      "cognitiveComplexity": 3
+    },
+    "src/db-tasks.js": {
+      "fileLines": 356,
+      "functionLines": 60,
+      "cyclomaticComplexity": 18,
+      "cognitiveComplexity": 8
+    },
+    "src/db.js": {
+      "fileLines": 334,
+      "functionLines": 35,
+      "cyclomaticComplexity": 20,
+      "cognitiveComplexity": 3
+    },
+    "src/fuzzy.js": {
+      "fileLines": 170,
+      "functionLines": 39,
+      "cyclomaticComplexity": 17,
+      "cognitiveComplexity": 15
+    },
+    "src/mcp-handlers.js": {
+      "fileLines": 333,
+      "functionLines": 28,
+      "cyclomaticComplexity": 9,
+      "cognitiveComplexity": 14
+    },
+    "src/mcp-schemas.js": {
+      "fileLines": 323,
+      "functionLines": 0,
+      "cyclomaticComplexity": 0,
+      "cognitiveComplexity": 0
+    },
+    "src/mcp-server.js": {
+      "fileLines": 36,
+      "functionLines": 16,
+      "cyclomaticComplexity": 6,
+      "cognitiveComplexity": 2
+    },
+    "src/planner.js": {
+      "fileLines": 334,
+      "functionLines": 67,
+      "cyclomaticComplexity": 22,
+      "cognitiveComplexity": 8
+    },
+    "src/routes-rooms.js": {
+      "fileLines": 292,
+      "functionLines": 128,
+      "cyclomaticComplexity": 9,
+      "cognitiveComplexity": 4
+    },
+    "src/routes-work.js": {
+      "fileLines": 243,
+      "functionLines": 130,
+      "cyclomaticComplexity": 9,
+      "cognitiveComplexity": 2
+    },
+    "src/server.js": {
+      "fileLines": 79,
+      "functionLines": 55,
+      "cyclomaticComplexity": 5,
+      "cognitiveComplexity": 1
+    },
+    "bin/aiol.js": {
+      "fileLines": 52,
+      "functionLines": 20,
+      "cyclomaticComplexity": 5,
+      "cognitiveComplexity": 8
+    },
+    "public/app.js": {
+      "fileLines": 373,
+      "functionLines": 140,
+      "cyclomaticComplexity": 9,
+      "cognitiveComplexity": 9
+    },
+    "public/budgets-ui.js": {
+      "fileLines": 100,
+      "functionLines": 43,
+      "cyclomaticComplexity": 8,
+      "cognitiveComplexity": 5
+    },
+    "public/modals.js": {
+      "fileLines": 50,
+      "functionLines": 19,
+      "cyclomaticComplexity": 20,
+      "cognitiveComplexity": 6
+    },
+    "public/render.js": {
+      "fileLines": 275,
+      "functionLines": 39,
+      "cyclomaticComplexity": 12,
+      "cognitiveComplexity": 7
+    },
+    "public/ui-helpers.js": {
+      "fileLines": 117,
+      "functionLines": 20,
+      "cyclomaticComplexity": 7,
+      "cognitiveComplexity": 3
+    }
+  }
+}

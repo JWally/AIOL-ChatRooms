@@ -1,0 +1,16 @@
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      glob: '*.{js,mjs,cjs}'
+      run: npx eslint --fix {staged_files}
+      stage_fixed: true
+    format:
+      glob: '*.{js,mjs,cjs,json,md,yml,yaml,html,css}'
+      run: npx prettier --write {staged_files}
+      stage_fixed: true
+
+pre-push:
+  commands:
+    check:
+      run: npm run check

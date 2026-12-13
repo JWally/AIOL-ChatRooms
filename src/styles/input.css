@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @layer base {
   :root {
@@ -14,7 +14,7 @@
   }
 
   body {
-    font-family: "Tahoma", "MS Sans Serif", "Verdana", "Geneva", sans-serif;
+    font-family: 'Tahoma', 'MS Sans Serif', 'Verdana', 'Geneva', sans-serif;
     font-size: 12px;
     background-color: var(--aol-desktop);
     color: #000000;
@@ -29,7 +29,10 @@
   border-left: 2px solid #ffffff;
   border-right: 2px solid #000000;
   border-bottom: 2px solid #000000;
-  box-shadow: inset -1px -1px 0 #808080, inset 1px 1px 0 #dfdfdf, 3px 3px 0 rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset -1px -1px 0 #808080,
+    inset 1px 1px 0 #dfdfdf,
+    3px 3px 0 rgba(0, 0, 0, 0.35);
 }
 
 .win95-raised {

@@ -4,12 +4,38 @@
  */
 
 const STOP_WORDS = new Set([
-  'the', 'a', 'an', 'and', 'or', 'to', 'in', 'on', 'for', 'with', 'of',
-  'project', 'room', 'chat', 'chatroom', 'topic', 'work', 'help', 'out', 'go',
-  'hey', 'hi', 'hello', 'please', 'check', 'join', 'about', 'look', 'find'
+  'the',
+  'a',
+  'an',
+  'and',
+  'or',
+  'to',
+  'in',
+  'on',
+  'for',
+  'with',
+  'of',
+  'project',
+  'room',
+  'chat',
+  'chatroom',
+  'topic',
+  'work',
+  'help',
+  'out',
+  'go',
+  'hey',
+  'hi',
+  'hello',
+  'please',
+  'check',
+  'join',
+  'about',
+  'look',
+  'find',
 ]);
 
-export function normalize(str = '') {
+function normalize(str = '') {
   return String(str)
     .toLowerCase()
     .replace(/[^a-z0-9\s_-]/g, ' ')
@@ -18,7 +44,7 @@ export function normalize(str = '') {
     .trim();
 }
 
-export function tokenize(str = '', dropStopWords = false) {
+function tokenize(str = '', dropStopWords = false) {
   const tokens = normalize(str).split(' ').filter(Boolean);
   if (!dropStopWords) return tokens;
   const filtered = tokens.filter((t) => !STOP_WORDS.has(t));
@@ -28,7 +54,7 @@ export function tokenize(str = '', dropStopWords = false) {
 /**
  * Damerau-Levenshtein distance (handles typos, extra letters like "robxlox", transpositions).
  */
-export function editDistance(a, b) {
+function editDistance(a, b) {
   if (a === b) return 0;
   const alen = a.length;
   const blen = b.length;
@@ -42,11 +68,7 @@ export function editDistance(a, b) {
   for (let i = 1; i <= alen; i++) {
     for (let j = 1; j <= blen; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost
-      );
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
         dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + cost);
       }
@@ -55,7 +77,7 @@ export function editDistance(a, b) {
   return dp[alen][blen];
 }
 
-export function wordSimilarity(a, b) {
+function wordSimilarity(a, b) {
   if (!a || !b) return 0;
   if (a === b) return 1;
   if (b.startsWith(a) || a.startsWith(b)) {
@@ -67,7 +89,7 @@ export function wordSimilarity(a, b) {
   return Math.max(0, 1 - dist / maxLen);
 }
 
-export function bigramDice(a, b) {
+function bigramDice(a, b) {
   const s1 = normalize(a).replace(/\s+/g, '');
   const s2 = normalize(b).replace(/\s+/g, '');
   if (!s1 || !s2) return 0;
@@ -94,7 +116,7 @@ export function bigramDice(a, b) {
 /**
  * Score a room object against a fuzzy query string (0..1).
  */
-export function scoreRoomMatch(query, room) {
+function scoreRoomMatch(query, room) {
   const qNorm = normalize(query);
   if (!qNorm) return 1;
 
@@ -141,7 +163,7 @@ export function rankRooms(query, rooms, threshold = 0.42) {
   return rooms
     .map((room) => ({
       ...room,
-      match_score: scoreRoomMatch(query, room)
+      match_score: scoreRoomMatch(query, room),
     }))
     .filter((r) => r.match_score >= threshold)
     .sort((a, b) => b.match_score - a.match_score);

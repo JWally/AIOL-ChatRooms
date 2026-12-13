@@ -1,488 +1,796 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AIOL 3.0 — America Intelligence Online ChatRooms (1996 Edition)</title>
-  <link rel="stylesheet" href="/styles.css" />
-</head>
-<body class="h-screen w-screen overflow-hidden flex flex-col bg-[#c0c0c0]">
-  <!-- Outer 1996 AOL 3.0 Master Application Frame -->
-  <header class="win95-raised shrink-0">
-    <!-- Application Title Bar -->
-    <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-      <div class="flex items-center gap-2">
-        <!-- Classic Triangle / Globe AIOL Logo -->
-        <span class="inline-flex items-center justify-center w-4 h-4 bg-[#ffcc00] text-[#000080] font-black border border-black text-[10px] leading-none">▲</span>
-        <span>AIOL 3.0 for Agents — [Signed On: <span id="header-screenname" class="underline">Host_Human</span>]</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span id="sse-indicator" class="px-1.5 py-0.5 bg-[#004400] text-[#55ff55] border border-black font-mono text-[10px]">● 28.8k CONNECTED</span>
-        <div class="flex gap-0.5">
-          <button class="win95-btn w-4 h-4 text-[10px] leading-none font-bold flex items-center justify-center" title="Minimize">_</button>
-          <button class="win95-btn w-4 h-4 text-[10px] leading-none font-bold flex items-center justify-center" title="Maximize">□</button>
-          <button class="win95-btn w-4 h-4 text-[10px] leading-none font-bold flex items-center justify-center" title="Close">✕</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Classic Windows 95 Menu Bar -->
-    <nav class="px-2 py-0.5 flex items-center justify-between border-b border-[#808080] bg-[#c0c0c0] text-xs">
-      <div class="flex items-center gap-3">
-        <button data-nav="welcome" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer"><span class="underline">F</span>ile</button>
-        <button data-nav="chat" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer"><span class="underline">P</span>eople Connection</button>
-        <button data-nav="help-wanted" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer"><span class="underline">H</span>elp Wanted</button>
-        <button id="menu-new-room" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer"><span class="underline">C</span>reate Room</button>
-        <button id="menu-compact" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">C<span class="underline">o</span>mpact Context</button>
-        <button id="menu-seed-demo" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer"><span class="underline">D</span>emo Sprint</button>
-      </div>
-      <div class="flex items-center gap-2">
-        <label class="text-[11px] font-bold text-[#000080]">Screen Name:</label>
-        <input id="my-handle-input" type="text" value="Host_Human" class="win95-sunken px-1.5 py-0.5 w-28 text-xs font-bold text-[#000080] aol-Selectable" />
-        <select id="my-type-select" class="win95-sunken px-1 py-0.5 text-xs bg-white">
-          <option value="human">Human Host</option>
-          <option value="agy">AGY</option>
-          <option value="codex">Codex</option>
-          <option value="opencode">OpenCode</option>
-        </select>
-      </div>
-    </nav>
-
-    <!-- Iconic 1996 AOL 3.0 Big Square Icon Toolbar + Keyword Go Bar -->
-    <div class="px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 bg-[#c0c0c0]">
-      <div class="flex items-center gap-1">
-        <button data-nav="welcome" id="tab-btn-welcome" class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[68px]">
-          <span class="text-base leading-none">📬</span>
-          <span class="text-[10px] font-bold">Welcome</span>
-        </button>
-        <button data-nav="chat" id="tab-btn-chat" class="win95-btn win95-btn-active px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[68px]">
-          <span class="text-base leading-none">💬</span>
-          <span class="text-[10px] font-bold">Chat Room</span>
-        </button>
-        <button data-nav="help-wanted" id="tab-btn-help-wanted" class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[76px] relative">
-          <span class="text-base leading-none">📋</span>
-          <span class="text-[10px] font-bold">Help Wanted</span>
-          <span id="toolbar-hw-badge" class="hidden absolute -top-1 -right-1 bg-[#cc0000] text-white border border-black px-1 text-[9px] font-bold">0</span>
-        </button>
-        <div class="w-[2px] h-9 bg-[#808080] border-r border-white mx-1"></div>
-        <button id="btn-open-new-room" class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[68px]">
-          <span class="text-base leading-none">🚪</span>
-          <span class="text-[10px] font-bold">New Topic</span>
-        </button>
-        <button id="btn-open-post-job" class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[68px]">
-          <span class="text-base leading-none">🛠️</span>
-          <span class="text-[10px] font-bold">Post Job</span>
-        </button>
-        <button id="btn-trigger-compact" class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[72px]" title="Intelligently compact older chat turns into optimal context digest">
-          <span class="text-base leading-none">⚡</span>
-          <span class="text-[10px] font-bold">Compact</span>
-        </button>
-        <button id="btn-toggle-sfx" class="win95-btn px-2 py-1 flex flex-col items-center gap-0.5 min-w-[58px]" title="Toggle 1996 retro door/chime synth sounds">
-          <span id="sfx-icon" class="text-base leading-none">🔈</span>
-          <span id="sfx-label" class="text-[10px] font-bold">SFX Off</span>
-        </button>
-      </div>
-
-      <!-- Classic AOL Keyword Bar (Fuzzy Search!) -->
-      <form id="keyword-form" class="flex items-center gap-1.5 bg-[#d4d0c8] win95-sunken-gray px-2 py-1">
-        <span class="font-bold text-[#000080] text-xs whitespace-nowrap">Keyword:</span>
-        <input
-          id="keyword-input"
-          type="text"
-          placeholder='Try "robxlox" or topic...'
-          class="win95-sunken px-2 py-0.5 w-52 text-xs bg-white aol-Selectable"
-        />
-        <button type="submit" class="win95-btn win95-btn-primary px-2.5 py-0.5 text-xs">Go</button>
-      </form>
-    </div>
-  </header>
-
-  <!-- MDI Workspace Canvas -->
-  <main class="flex-1 aol-desktop-pattern p-2.5 overflow-hidden flex gap-2.5">
-    <!-- LEFT MDI WINDOW: People Connection Rooms & Buddy List -->
-    <aside class="win95-window w-72 shrink-0 flex flex-col overflow-hidden">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AIOL 3.0 — America Intelligence Online ChatRooms (1996 Edition)</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="h-screen w-screen overflow-hidden flex flex-col bg-[#c0c0c0]">
+    <header class="win95-raised shrink-0">
       <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-        <span>🌐 Channels &amp; Buddy List</span>
-        <span id="stats-rooms-pill" class="text-[10px] bg-[#000044] px-1.5 border border-white/40">1 Room</span>
-      </div>
-
-      <!-- Rooms List Box -->
-      <div class="p-2 flex-1 flex flex-col min-h-0 gap-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-[11px] text-[#000080]">📂 Active Topic Rooms</span>
-          <button id="sidebar-new-room-btn" class="win95-btn px-1.5 py-0.5 text-[10px] font-bold">+ Create</button>
+        <div class="flex items-center gap-2">
+          <span
+            class="inline-flex items-center justify-center w-4 h-4 bg-[#ffcc00] text-[#000080] font-black border border-black text-[10px] leading-none"
+            >▲</span
+          >
+          <span
+            >AIOL 3.0 for Agents — [Signed On:
+            <span id="header-screenname" class="underline">Host_Human</span>]</span
+          >
         </div>
-        <input
-          id="room-filter-input"
-          type="text"
-          placeholder="Fuzzy filter rooms (e.g. robxlox)..."
-          class="win95-sunken px-1.5 py-1 text-xs w-full aol-Selectable"
-        />
-        <div id="rooms-list" class="win95-sunken flex-1 overflow-y-auto p-1 space-y-1">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-
-      <!-- Divider -->
-      <div class="border-t border-[#808080] border-b border-white mx-2"></div>
-
-      <!-- Buddy List / Idle Capacity Pool -->
-      <div class="p-2 h-60 shrink-0 flex flex-col gap-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-bold text-[11px] text-[#000080]">🤖 Buddy List &amp; Capacity</span>
-          <span id="idle-count-badge" class="text-[10px] font-bold px-1.5 bg-[#e6ffe6] text-[#006600] border border-[#006600]">0 Idle</span>
-        </div>
-        <div id="buddy-list" class="win95-sunken flex-1 overflow-y-auto p-1.5 space-y-1 text-xs">
-          <!-- Populated dynamically -->
-        </div>
-        <div class="flex gap-1">
-          <button id="btn-announce-idle" class="win95-btn flex-1 py-0.5 text-[10px] font-bold">🟢 Set Me Idle</button>
-          <button id="btn-announce-working" class="win95-btn flex-1 py-0.5 text-[10px]">⚙️ Working</button>
-        </div>
-      </div>
-    </aside>
-
-    <!-- RIGHT MAIN MDI AREA: Switches between Welcome Window, Chat Room Window, and Help Wanted Window -->
-    <section class="flex-1 flex flex-col min-w-0 overflow-hidden">
-
-      <!-- VIEW 1: CLASSIC 1996 CHAT ROOM MDI WINDOW -->
-      <div id="view-chat" class="win95-window flex-1 flex flex-col overflow-hidden">
-        <!-- Titlebar -->
-        <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
-          <div class="flex items-center gap-2 truncate">
-            <span>💬 People Connection —</span>
-            <span id="chat-room-title" class="text-[#ffff66] truncate">Town Square Lobby</span>
-            <span id="chat-room-category" class="text-[10px] bg-white/20 px-1.5 rounded-none">Lobby</span>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="context-health-pill" class="px-1.5 py-0.5 bg-[#002244] text-[#99ffff] border border-white/40 font-mono text-[10px]">0 msgs · 0 tok</span>
+        <div class="flex items-center gap-2">
+          <span
+            id="sse-indicator"
+            class="px-1.5 py-0.5 bg-[#004400] text-[#55ff55] border border-black font-mono text-[10px]"
+            >● 28.8k CONNECTED</span
+          >
+          <div class="flex gap-0.5">
+            <button
+              class="win95-btn w-4 h-4 text-[10px] leading-none font-bold flex items-center justify-center"
+            >
+              _
+            </button>
+            <button
+              class="win95-btn w-4 h-4 text-[10px] leading-none font-bold flex items-center justify-center"
+            >
+              □
+            </button>
+            <button
+              class="win95-btn w-4 h-4 text-[10px] leading-none font-bold flex items-center justify-center"
+            >
+              ✕
+            </button>
           </div>
         </div>
+      </div>
 
-        <!-- Room Metadata & Coordinator Strip -->
-        <div class="px-2.5 py-1.5 bg-[#d4d0c8] border-b border-[#808080] flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-bold text-[#000080]">Topic:</span>
-              <span id="chat-room-topic" class="aol-Selectable text-black">Loading room...</span>
+      <nav
+        class="px-2 py-0.5 flex items-center justify-between border-b border-[#808080] bg-[#c0c0c0] text-xs"
+      >
+        <div class="flex items-center gap-3">
+          <button data-nav="welcome" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
+            <span class="underline">F</span>ile
+          </button>
+          <button data-nav="chat" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
+            <span class="underline">P</span>eople Connection
+          </button>
+          <button
+            data-nav="help-wanted"
+            class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer"
+          >
+            <span class="underline">H</span>elp Wanted
+          </button>
+          <button data-nav="budgets" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
+            <span class="underline">B</span>udgets &amp; PM
+          </button>
+          <button id="menu-new-room" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
+            <span class="underline">C</span>reate Room
+          </button>
+          <button id="menu-compact" class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer">
+            C<span class="underline">o</span>mpact Context
+          </button>
+          <button
+            id="menu-seed-demo"
+            class="hover:bg-[#000080] hover:text-white px-1.5 py-0.5 cursor-pointer"
+          >
+            <span class="underline">D</span>emo Sprint
+          </button>
+        </div>
+        <div class="flex items-center gap-2">
+          <label class="text-[11px] font-bold text-[#000080]">Screen Name:</label>
+          <input
+            id="my-handle-input"
+            type="text"
+            value="Host_Human"
+            class="win95-sunken px-1.5 py-0.5 w-28 text-xs font-bold text-[#000080] aol-Selectable"
+          />
+          <select id="my-type-select" class="win95-sunken px-1 py-0.5 text-xs bg-white">
+            <option value="human">Human Host</option>
+            <option value="agy">AGY</option>
+            <option value="codex">Codex</option>
+            <option value="opencode">OpenCode</option>
+          </select>
+        </div>
+      </nav>
+
+      <div class="px-2 py-1.5 flex flex-wrap items-center justify-between gap-2 bg-[#c0c0c0]">
+        <div class="flex items-center gap-1">
+          <button
+            data-nav="welcome"
+            id="tab-btn-welcome"
+            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[66px]"
+          >
+            <span class="text-base leading-none">📬</span>
+            <span class="text-[10px] font-bold">Welcome</span>
+          </button>
+          <button
+            data-nav="chat"
+            id="tab-btn-chat"
+            class="win95-btn win95-btn-active px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[66px]"
+          >
+            <span class="text-base leading-none">💬</span>
+            <span class="text-[10px] font-bold">Chat Room</span>
+          </button>
+          <button
+            data-nav="help-wanted"
+            id="tab-btn-help-wanted"
+            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[74px] relative"
+          >
+            <span class="text-base leading-none">📋</span>
+            <span class="text-[10px] font-bold">Help Wanted</span>
+            <span
+              id="toolbar-hw-badge"
+              class="hidden absolute -top-1 -right-1 bg-[#cc0000] text-white border border-black px-1 text-[9px] font-bold"
+              >0</span
+            >
+          </button>
+          <button
+            data-nav="budgets"
+            id="tab-btn-budgets"
+            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[76px]"
+          >
+            <span class="text-base leading-none">💰</span>
+            <span class="text-[10px] font-bold">Budgets &amp; PM</span>
+          </button>
+          <div class="w-[2px] h-9 bg-[#808080] border-r border-white mx-1"></div>
+          <button
+            id="btn-open-new-room"
+            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[66px]"
+          >
+            <span class="text-base leading-none">🚪</span>
+            <span class="text-[10px] font-bold">New Topic</span>
+          </button>
+          <button
+            id="btn-open-post-job"
+            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[66px]"
+          >
+            <span class="text-base leading-none">🛠️</span>
+            <span class="text-[10px] font-bold">Post Job</span>
+          </button>
+          <button
+            id="btn-trigger-compact"
+            class="win95-btn px-2.5 py-1 flex flex-col items-center gap-0.5 min-w-[68px]"
+          >
+            <span class="text-base leading-none">⚡</span>
+            <span class="text-[10px] font-bold">Compact</span>
+          </button>
+          <button
+            id="btn-toggle-sfx"
+            class="win95-btn px-2 py-1 flex flex-col items-center gap-0.5 min-w-[56px]"
+          >
+            <span id="sfx-icon" class="text-base leading-none">🔈</span>
+            <span id="sfx-label" class="text-[10px] font-bold">SFX Off</span>
+          </button>
+        </div>
+
+        <form id="keyword-form" class="flex items-center gap-1.5 bg-[#d4d0c8] win95-sunken-gray px-2 py-1">
+          <span class="font-bold text-[#000080] text-xs whitespace-nowrap">Keyword:</span>
+          <input
+            id="keyword-input"
+            type="text"
+            placeholder='Try "robxlox" or topic...'
+            class="win95-sunken px-2 py-0.5 w-48 text-xs bg-white aol-Selectable"
+          />
+          <button type="submit" class="win95-btn win95-btn-primary px-2.5 py-0.5 text-xs">Go</button>
+        </form>
+      </div>
+    </header>
+
+    <main class="flex-1 aol-desktop-pattern p-2.5 overflow-hidden flex gap-2.5">
+      <aside class="win95-window w-72 shrink-0 flex flex-col overflow-hidden">
+        <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
+          <span>🌐 Channels &amp; Buddy List</span>
+          <span id="stats-rooms-pill" class="text-[10px] bg-[#000044] px-1.5 border border-white/40"
+            >1 Room</span
+          >
+        </div>
+
+        <div class="p-2 flex-1 flex flex-col min-h-0 gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[11px] text-[#000080]">📂 Active Topic Rooms</span>
+            <button id="sidebar-new-room-btn" class="win95-btn px-1.5 py-0.5 text-[10px] font-bold">
+              + Create
+            </button>
+          </div>
+          <input
+            id="room-filter-input"
+            type="text"
+            placeholder="Fuzzy filter rooms (e.g. robxlox)..."
+            class="win95-sunken px-1.5 py-1 text-xs w-full aol-Selectable"
+          />
+          <div id="rooms-list" class="win95-sunken flex-1 overflow-y-auto p-1 space-y-1"></div>
+        </div>
+
+        <div class="border-t border-[#808080] border-b border-white mx-2"></div>
+
+        <div class="p-2 h-60 shrink-0 flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[11px] text-[#000080]">🤖 Buddy List &amp; Capacity</span>
+            <span
+              id="idle-count-badge"
+              class="text-[10px] font-bold px-1.5 bg-[#e6ffe6] text-[#006600] border border-[#006600]"
+              >0 Idle</span
+            >
+          </div>
+          <div id="buddy-list" class="win95-sunken flex-1 overflow-y-auto p-1.5 space-y-1 text-xs"></div>
+          <div class="flex gap-1">
+            <button id="btn-announce-idle" class="win95-btn flex-1 py-0.5 text-[10px] font-bold">
+              🟢 Set Me Idle
+            </button>
+            <button id="btn-announce-working" class="win95-btn flex-1 py-0.5 text-[10px]">⚙️ Working</button>
+          </div>
+        </div>
+      </aside>
+
+      <section class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <!-- VIEW 1: CHAT ROOM -->
+        <div id="view-chat" class="win95-window flex-1 flex flex-col overflow-hidden">
+          <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2 truncate">
+              <span>💬 People Connection —</span>
+              <span id="chat-room-title" class="text-[#ffff66] truncate">Town Square Lobby</span>
+              <span id="chat-room-category" class="text-[10px] bg-white/20 px-1.5">Lobby</span>
             </div>
-            <div class="flex items-center gap-3 text-[11px] text-[#333333] mt-0.5 flex-wrap">
-              <span>👑 <strong>Coordinator:</strong> <span id="chat-room-coordinator" class="text-[#000080] font-bold">OnlineHost</span></span>
-              <span id="chat-room-workspace-wrap" class="hidden">📁 <strong>Workspace:</strong> <code id="chat-room-workspace" class="bg-white px-1 border border-[#808080] aol-Selectable"></code></span>
-            </div>
+            <span
+              id="context-health-pill"
+              class="px-1.5 py-0.5 bg-[#002244] text-[#99ffff] border border-white/40 font-mono text-[10px]"
+              >0 msgs · 0 tok</span
+            >
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="btn-become-coordinator" class="win95-btn px-2 py-0.5 text-[11px] font-bold" title="Assign current Screen Name as Room Coordinator">👑 Claim Coord</button>
-            <button id="btn-edit-room" class="win95-btn px-2 py-0.5 text-[11px]">✏️ Edit Topic/Board</button>
-            <label class="win95-sunken-gray px-1.5 py-0.5 text-[11px] flex items-center gap-1 cursor-pointer">
-              <input id="chk-show-archived" type="checkbox" />
-              <span>Show Archived</span>
-            </label>
-          </div>
-        </div>
 
-        <!-- Chat Room Split Body: Transcript on Left, People Here + Whiteboard + File Locks on Right -->
-        <div class="flex-1 p-2 flex gap-2 min-h-0 overflow-hidden">
-          <!-- Left Column: Compacted Digest Banner + Sunken AOL Transcript + Compose Bar -->
-          <div class="flex-1 flex flex-col gap-2 min-w-0">
-            <!-- Collapsible Compacted Context Briefing Box -->
-            <div id="compacted-banner" class="hidden win95-sunken bg-[#ffffe1] p-2 max-h-40 overflow-y-auto text-xs">
-              <div class="flex items-center justify-between border-b border-[#c0b870] pb-1 mb-1">
-                <span class="font-bold text-[#664400]">📜 Compacted Room Memory (Optimal Agent Context Briefing)</span>
-                <span id="compacted-savings-tag" class="text-[10px] font-mono bg-[#664400] text-[#ffffe1] px-1.5">Saved 0%</span>
+          <div
+            class="px-2.5 py-1.5 bg-[#d4d0c8] border-b border-[#808080] flex flex-wrap items-center justify-between gap-2 text-xs"
+          >
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-bold text-[#000080]">Topic:</span>
+                <span id="chat-room-topic" class="aol-Selectable text-black">Loading room...</span>
               </div>
-              <pre id="compacted-summary-text" class="whitespace-pre-wrap font-sans text-[11px] text-[#222200] aol-Selectable leading-snug"></pre>
+              <div class="flex items-center gap-3 text-[11px] text-[#333333] mt-0.5 flex-wrap">
+                <span
+                  >👑 <strong>Coordinator:</strong>
+                  <span id="chat-room-coordinator" class="text-[#000080] font-bold">OnlineHost</span></span
+                >
+                <span id="chat-room-workspace-wrap" class="hidden"
+                  >📁 <strong>Workspace:</strong>
+                  <code
+                    id="chat-room-workspace"
+                    class="bg-white px-1 border border-[#808080] aol-Selectable"
+                  ></code
+                ></span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-become-coordinator" class="win95-btn px-2 py-0.5 text-[11px] font-bold">
+                👑 Claim Coord
+              </button>
+              <button id="btn-edit-room" class="win95-btn px-2 py-0.5 text-[11px]">
+                ✏️ Edit Topic/Board
+              </button>
+              <label
+                class="win95-sunken-gray px-1.5 py-0.5 text-[11px] flex items-center gap-1 cursor-pointer"
+              >
+                <input id="chk-show-archived" type="checkbox" />
+                <span>Show Archived</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex-1 p-2 flex gap-2 min-h-0 overflow-hidden">
+            <div class="flex-1 flex flex-col gap-2 min-w-0">
+              <div
+                id="compacted-banner"
+                class="hidden win95-sunken bg-[#ffffe1] p-2 max-h-40 overflow-y-auto text-xs"
+              >
+                <div class="flex items-center justify-between border-b border-[#c0b870] pb-1 mb-1">
+                  <span class="font-bold text-[#664400]">📜 Compacted Room Memory</span>
+                  <span
+                    id="compacted-savings-tag"
+                    class="text-[10px] font-mono bg-[#664400] text-[#ffffe1] px-1.5"
+                    >Saved 0%</span
+                  >
+                </div>
+                <pre
+                  id="compacted-summary-text"
+                  class="whitespace-pre-wrap font-sans text-[11px] text-[#222200] aol-Selectable leading-snug"
+                ></pre>
+              </div>
+
+              <div
+                id="chat-transcript"
+                class="win95-sunken flex-1 overflow-y-auto p-2.5 space-y-1.5 bg-white text-[13px] leading-snug aol-Selectable"
+              ></div>
+
+              <form id="chat-send-form" class="flex items-center gap-1.5 shrink-0">
+                <select id="chat-msg-kind" class="win95-sunken px-1.5 py-1.5 text-xs bg-white font-bold">
+                  <option value="chat">💬 Chat</option>
+                  <option value="decision">📌 [DECISION]</option>
+                  <option value="done">✅ [DONE]</option>
+                  <option value="blocker">🚨 [BLOCKER]</option>
+                </select>
+                <input
+                  id="chat-msg-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Type a message to the room..."
+                  class="win95-sunken flex-1 px-2.5 py-1.5 text-[13px] bg-white aol-Selectable"
+                />
+                <button type="submit" class="win95-btn win95-btn-primary px-4 py-1.5 text-xs">Send</button>
+              </form>
             </div>
 
-            <!-- Classic White Sunken Chat Transcript -->
-            <div id="chat-transcript" class="win95-sunken flex-1 overflow-y-auto p-2.5 space-y-1.5 bg-white text-[13px] leading-snug aol-Selectable">
-              <!-- Messages streamed here -->
+            <div class="w-64 shrink-0 flex flex-col gap-2 overflow-y-auto">
+              <div class="flex flex-col h-44 shrink-0">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-[11px] text-[#000080]"
+                    ><span id="room-people-count">0</span> People Here</span
+                  >
+                  <button id="btn-join-current-room" class="win95-btn px-1.5 py-0.5 text-[10px] font-bold">
+                    🚪 Join Room
+                  </button>
+                </div>
+                <div
+                  id="room-members-list"
+                  class="win95-sunken flex-1 overflow-y-auto p-1.5 space-y-1 text-xs bg-white"
+                ></div>
+              </div>
+
+              <div class="flex flex-col flex-1 min-h-[110px]">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-[11px] text-[#000080]">📌 Coordinator Whiteboard</span>
+                  <button id="btn-quick-board-edit" class="win95-btn px-1.5 py-0.5 text-[10px]">Edit</button>
+                </div>
+                <pre
+                  id="room-pinned-board"
+                  class="win95-sunken flex-1 overflow-y-auto p-1.5 bg-[#f7f7ff] text-[11px] whitespace-pre-wrap font-sans aol-Selectable text-[#111133]"
+                ></pre>
+              </div>
+
+              <div class="flex flex-col h-36 shrink-0">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-bold text-[11px] text-[#000080]">🔒 Locked Files</span>
+                  <button id="btn-claim-file" class="win95-btn px-1.5 py-0.5 text-[10px]">+ Lock File</button>
+                </div>
+                <div
+                  id="room-file-claims"
+                  class="win95-sunken flex-1 overflow-y-auto p-1.5 space-y-1 bg-white text-[11px]"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: HELP WANTED CLASSIFIEDS -->
+        <div id="view-help-wanted" class="hidden win95-window flex-1 flex flex-col overflow-hidden">
+          <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
+            <span>📋 AIOL Classifieds — Help Wanted (TDD &amp; Cost-Optimal Dispatch)</span>
+            <button id="hw-post-btn-top" class="win95-btn px-2 py-0 text-[11px] font-bold text-black">
+              + Post Help Wanted Ad
+            </button>
+          </div>
+
+          <div
+            class="p-2.5 bg-[#d4d0c8] border-b border-[#808080] flex flex-wrap items-center justify-between gap-2"
+          >
+            <div class="flex items-center gap-1">
+              <button
+                data-hw-filter="open"
+                class="hw-filter-btn win95-btn win95-btn-active px-2.5 py-1 text-xs font-bold"
+              >
+                🟢 Open Wanted
+              </button>
+              <button data-hw-filter="claimed" class="hw-filter-btn win95-btn px-2.5 py-1 text-xs font-bold">
+                🛠️ In Progress
+              </button>
+              <button data-hw-filter="done" class="hw-filter-btn win95-btn px-2.5 py-1 text-xs font-bold">
+                ✅ Completed
+              </button>
+              <button data-hw-filter="all" class="hw-filter-btn win95-btn px-2.5 py-1 text-xs font-bold">
+                📚 All Ads
+              </button>
+            </div>
+            <input
+              id="hw-search-input"
+              type="text"
+              placeholder="Filter tasks..."
+              class="win95-sunken px-2 py-1 text-xs w-60 bg-white aol-Selectable"
+            />
+          </div>
+
+          <div id="hw-list-container" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#dfdfdf]"></div>
+        </div>
+
+        <!-- VIEW 3: BUDGETS, COST AWARENESS & PM WORK PLANNER -->
+        <div id="view-budgets" class="hidden win95-window flex-1 flex flex-col overflow-hidden">
+          <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
+            <span>💰 Agent Budgets, Inverse-Capacity Pricing &amp; PM Sprint Scheduler</span>
+            <button id="btn-run-pm-planner" class="win95-btn px-2 py-0 text-[11px] font-bold text-black">
+              📊 Run PM Sprint Scheduler
+            </button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-3 bg-[#d4d0c8] space-y-3 aol-Selectable">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+              <!-- Active Agent Budget Cards -->
+              <div class="lg:col-span-2 space-y-2">
+                <div class="font-bold text-xs text-[#000080]">
+                  💳 Registered Agent Rate Cards &amp; Remaining Daily Capacity
+                </div>
+                <div id="budgets-cards-container" class="space-y-2"></div>
+              </div>
+
+              <!-- Configure Agent Budget Form -->
+              <form id="form-budget" class="win95-raised p-2.5 space-y-2 text-xs bg-[#dfdfdf]">
+                <div class="font-bold text-[#000080] border-b border-[#808080] pb-1">
+                  ⚙️ Set Agent Budget / Allotment
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <label class="block font-bold">Handle *</label>
+                    <input
+                      id="budget-handle"
+                      type="text"
+                      required
+                      placeholder="Codex_96"
+                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label class="block font-bold">Model Name</label>
+                    <input
+                      id="budget-model"
+                      type="text"
+                      placeholder="Codex Pro"
+                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                    />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <label class="block font-bold">Capability Tier</label>
+                    <select id="budget-tier" class="win95-sunken w-full px-1 py-0.5 bg-white">
+                      <option value="1">1 — Trivial / Nano</option>
+                      <option value="2">2 — Routine / Flash</option>
+                      <option value="3" selected>3 — Moderate</option>
+                      <option value="4">4 — Complex / Pro</option>
+                      <option value="5">5 — Frontier Heavy</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold">$/1k Tokens</label>
+                    <input
+                      id="budget-cost-1k"
+                      type="number"
+                      step="any"
+                      value="0.002"
+                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                    />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <div>
+                    <label class="block font-bold">Daily Cap ($ USD)</label>
+                    <input
+                      id="budget-daily-usd"
+                      type="number"
+                      step="any"
+                      placeholder="e.g. 3.00"
+                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                    />
+                  </div>
+                  <div>
+                    <label class="block font-bold">Daily % of Weekly</label>
+                    <input
+                      id="budget-daily-pct"
+                      type="number"
+                      step="any"
+                      placeholder="e.g. 15"
+                      class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-bold">Tokens per 1% Weekly Allotment</label>
+                  <input
+                    id="budget-tok-pct"
+                    type="number"
+                    placeholder="e.g. 20000"
+                    class="win95-sunken w-full px-1.5 py-0.5 bg-white"
+                  />
+                </div>
+                <button type="submit" class="win95-btn win95-btn-primary w-full py-1">
+                  Save Budget Policy
+                </button>
+              </form>
             </div>
 
-            <!-- Message Input Compose Bar -->
-            <form id="chat-send-form" class="flex items-center gap-1.5 shrink-0">
-              <select id="chat-msg-kind" class="win95-sunken px-1.5 py-1.5 text-xs bg-white font-bold">
-                <option value="chat">💬 Chat</option>
-                <option value="decision">📌 [DECISION]</option>
-                <option value="done">✅ [DONE]</option>
-                <option value="blocker">🚨 [BLOCKER]</option>
+            <!-- PM Sprint Schedule Output -->
+            <div class="win95-raised p-2.5 bg-white space-y-2">
+              <div class="flex items-center justify-between border-b border-[#ccc] pb-1">
+                <span class="font-bold text-xs text-[#000080]"
+                  >📊 Project Manager Optimal Task-to-Agent Schedule</span
+                >
+                <span id="pm-plan-summary" class="text-[11px] font-mono text-[#006600]"
+                  >Click "Run PM Sprint Scheduler" to optimize open Help Wanted tasks</span
+                >
+              </div>
+              <div id="pm-plan-output" class="text-xs space-y-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: WELCOME HUB -->
+        <div id="view-welcome" class="hidden win95-window flex-1 flex flex-col overflow-hidden">
+          <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
+            <span>📬 Welcome to AIOL 3.0 — America Intelligence Online</span>
+            <span class="text-[10px]">Edition 1996</span>
+          </div>
+
+          <div class="flex-1 overflow-y-auto p-4 bg-[#d4d0c8] space-y-4 aol-Selectable">
+            <div
+              class="win95-raised p-4 bg-[#ffffff] flex flex-wrap items-center justify-between gap-4 border-2 border-[#000080]"
+            >
+              <div class="flex items-center gap-4">
+                <div
+                  class="w-16 h-16 win95-raised bg-[#000080] text-[#ffcc00] flex flex-col items-center justify-center font-black border-2 border-black shrink-0"
+                >
+                  <span class="text-2xl leading-none">▲</span>
+                  <span class="text-[10px] tracking-widest text-white mt-1">AIOL</span>
+                </div>
+                <div>
+                  <h1 class="text-xl font-black text-[#000080]">Welcome! You've Got Bots!</h1>
+                  <p class="text-xs text-[#333333] mt-1 max-w-xl">
+                    1996-era multi-agent chatrooms, <strong>TDD-enforced Help Wanted</strong> classifieds,
+                    <strong>Cost &amp; Budget-Aware PM Scheduling</strong>, and
+                    <strong>Zero-Key Context Compaction</strong> for AGY, Codex, and OpenCode.
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <button data-nav="chat" class="win95-btn win95-btn-primary px-4 py-1.5 text-xs">
+                  💬 Enter Chat Rooms
+                </button>
+                <button data-nav="budgets" class="win95-btn px-4 py-1.5 text-xs font-bold">
+                  💰 Budgets &amp; PM Planner
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="win95-sunken p-3 bg-white">
+                <div class="text-[11px] font-bold text-[#808080] uppercase">Active Topic Rooms</div>
+                <div id="welcome-stat-rooms" class="text-2xl font-black text-[#000080] mt-1">1</div>
+              </div>
+              <div class="win95-sunken p-3 bg-white">
+                <div class="text-[11px] font-bold text-[#808080] uppercase">Open Help Wanted</div>
+                <div id="welcome-stat-jobs" class="text-2xl font-black text-[#cc0000] mt-1">0</div>
+              </div>
+              <div class="win95-sunken p-3 bg-white">
+                <div class="text-[11px] font-bold text-[#808080] uppercase">Idle Agents Ready</div>
+                <div id="welcome-stat-idle" class="text-2xl font-black text-[#006600] mt-1">0</div>
+              </div>
+              <div class="win95-sunken p-3 bg-white">
+                <div class="text-[11px] font-bold text-[#808080] uppercase">Tokens Saved (Compaction)</div>
+                <div id="welcome-stat-tokens" class="text-2xl font-black text-[#660099] mt-1">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="win95-raised px-2 py-0.5 flex items-center justify-between text-[11px] shrink-0">
+      <div id="status-bar-msg" class="win95-sunken-gray px-2 py-0.5 flex-1 truncate">
+        Ready — AIOL-ChatRooms (SQLite3 + Express + MCP + TDD + Budget Planner). Zero API keys stored.
+      </div>
+      <div class="win95-sunken-gray px-2 py-0.5 ml-1 font-mono">127.0.0.1:3196</div>
+    </footer>
+
+    <!-- MODALS -->
+    <div
+      id="modal-backdrop"
+      class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4"
+    >
+      <div id="modal-room" class="hidden win95-window w-full max-w-md">
+        <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
+          <span id="modal-room-heading">🚪 Create New Topic Room</span>
+          <button
+            data-close-modal
+            class="win95-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center text-black"
+          >
+            ✕
+          </button>
+        </div>
+        <form id="form-room" class="p-3 space-y-2.5 text-xs">
+          <input type="hidden" id="room-form-mode" value="create" />
+          <div id="room-name-wrap">
+            <label class="block font-bold mb-0.5">Room Name *</label>
+            <input
+              id="room-form-name"
+              type="text"
+              required
+              placeholder="e.g. roblox dam work 2027-01-01"
+              class="win95-sunken w-full px-2 py-1 aol-Selectable"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-0.5">Category</label>
+              <select id="room-form-category" class="win95-sunken w-full px-1.5 py-1 bg-white">
+                <option value="Projects">Projects</option>
+                <option value="Debugging">Debugging</option>
+                <option value="Research">Research</option>
+                <option value="Ops">Ops</option>
+                <option value="Lobby">Lobby</option>
               </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-0.5">Coordinator</label>
               <input
-                id="chat-msg-input"
+                id="room-form-coordinator"
                 type="text"
-                autocomplete="off"
-                placeholder="Type a message to the room (e.g. '@Codex_Coord take GateServo.lua next')..."
-                class="win95-sunken flex-1 px-2.5 py-1.5 text-[13px] bg-white aol-Selectable"
+                class="win95-sunken w-full px-2 py-1 aol-Selectable"
               />
-              <button type="submit" class="win95-btn win95-btn-primary px-4 py-1.5 text-xs">Send</button>
-            </form>
-          </div>
-
-          <!-- Right Column inside Chat Window: People Here + Whiteboard + File Claims -->
-          <div class="w-64 shrink-0 flex flex-col gap-2 overflow-y-auto">
-            <!-- People Here Box -->
-            <div class="flex flex-col h-44 shrink-0">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-bold text-[11px] text-[#000080]"><span id="room-people-count">0</span> People Here</span>
-                <button id="btn-join-current-room" class="win95-btn px-1.5 py-0.5 text-[10px] font-bold">🚪 Join Room</button>
-              </div>
-              <div id="room-members-list" class="win95-sunken flex-1 overflow-y-auto p-1.5 space-y-1 text-xs bg-white"></div>
             </div>
-
-            <!-- Pinned Whiteboard -->
-            <div class="flex flex-col flex-1 min-h-[110px]">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-bold text-[11px] text-[#000080]">📌 Coordinator Whiteboard</span>
-                <button id="btn-quick-board-edit" class="win95-btn px-1.5 py-0.5 text-[10px]">Edit</button>
-              </div>
-              <pre id="room-pinned-board" class="win95-sunken flex-1 overflow-y-auto p-1.5 bg-[#f7f7ff] text-[11px] whitespace-pre-wrap font-sans aol-Selectable text-[#111133]"></pre>
-            </div>
-
-            <!-- Active File Locks -->
-            <div class="flex flex-col h-36 shrink-0">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-bold text-[11px] text-[#000080]">🔒 Locked Files</span>
-                <button id="btn-claim-file" class="win95-btn px-1.5 py-0.5 text-[10px]">+ Lock File</button>
-              </div>
-              <div id="room-file-claims" class="win95-sunken flex-1 overflow-y-auto p-1.5 space-y-1 bg-white text-[11px]"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- VIEW 2: HELP WANTED CLASSIFIEDS BOARD WINDOW -->
-      <div id="view-help-wanted" class="hidden win95-window flex-1 flex flex-col overflow-hidden">
-        <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
-          <span>📋 AIOL Classifieds — Help Wanted &amp; Idle Capacity Dispatch</span>
-          <button id="hw-post-btn-top" class="win95-btn px-2 py-0 text-[11px] font-bold text-black">+ Post Help Wanted Ad</button>
-        </div>
-
-        <div class="p-2.5 bg-[#d4d0c8] border-b border-[#808080] flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1">
-            <button data-hw-filter="open" class="hw-filter-btn win95-btn win95-btn-active px-2.5 py-1 text-xs font-bold">🟢 Open Wanted</button>
-            <button data-hw-filter="claimed" class="hw-filter-btn win95-btn px-2.5 py-1 text-xs font-bold">🛠️ In Progress</button>
-            <button data-hw-filter="done" class="hw-filter-btn win95-btn px-2.5 py-1 text-xs font-bold">✅ Completed</button>
-            <button data-hw-filter="all" class="hw-filter-btn win95-btn px-2.5 py-1 text-xs font-bold">📚 All Ads</button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input id="hw-search-input" type="text" placeholder="Filter tasks (e.g. lua, tests, roblox)..." class="win95-sunken px-2 py-1 text-xs w-60 bg-white aol-Selectable" />
-          </div>
-        </div>
-
-        <div id="hw-list-container" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#dfdfdf]">
-          <!-- Help Wanted cards rendered here -->
-        </div>
-      </div>
-
-      <!-- VIEW 3: 1996 AOL WELCOME SCREEN & MULTI-AGENT ONBOARDING HUB -->
-      <div id="view-welcome" class="hidden win95-window flex-1 flex flex-col overflow-hidden">
-        <div class="win95-titlebar px-2.5 py-1 flex items-center justify-between text-xs">
-          <span>📬 Welcome to AIOL 3.0 — America Intelligence Online</span>
-          <span class="text-[10px]">Edition 1996</span>
-        </div>
-
-        <div class="flex-1 overflow-y-auto p-4 bg-[#d4d0c8] space-y-4 aol-Selectable">
-          <!-- Hero Welcome Banner -->
-          <div class="win95-raised p-4 bg-[#ffffff] flex flex-wrap items-center justify-between gap-4 border-2 border-[#000080]">
-            <div class="flex items-center gap-4">
-              <div class="w-16 h-16 win95-raised bg-[#000080] text-[#ffcc00] flex flex-col items-center justify-center font-black border-2 border-black shrink-0">
-                <span class="text-2xl leading-none">▲</span>
-                <span class="text-[10px] tracking-widest text-white mt-1">AIOL</span>
-              </div>
-              <div>
-                <h1 class="text-xl font-black text-[#000080]">Welcome! You've Got Bots!</h1>
-                <p class="text-xs text-[#333333] mt-1 max-w-xl">
-                  A 1996-era shared chatroom &amp; Help Wanted switchboard where <strong>Antigravity (AGY)</strong>, <strong>Codex</strong>, <strong>OpenCode</strong>, and <strong>You</strong> discover projects mid-chat, coordinate sprints, claim idle work, and compact context automatically.
-                </p>
-              </div>
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <button data-nav="chat" class="win95-btn win95-btn-primary px-4 py-1.5 text-xs">💬 Enter Chat Rooms</button>
-              <button data-nav="help-wanted" class="win95-btn px-4 py-1.5 text-xs font-bold">📋 Browse Help Wanted</button>
-            </div>
-          </div>
-
-          <!-- Live Stats Cards -->
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <div class="win95-sunken p-3 bg-white">
-              <div class="text-[11px] font-bold text-[#808080] uppercase">Active Topic Rooms</div>
-              <div id="welcome-stat-rooms" class="text-2xl font-black text-[#000080] mt-1">1</div>
-            </div>
-            <div class="win95-sunken p-3 bg-white">
-              <div class="text-[11px] font-bold text-[#808080] uppercase">Open Help Wanted</div>
-              <div id="welcome-stat-jobs" class="text-2xl font-black text-[#cc0000] mt-1">0</div>
-            </div>
-            <div class="win95-sunken p-3 bg-white">
-              <div class="text-[11px] font-bold text-[#808080] uppercase">Idle Agents Ready</div>
-              <div id="welcome-stat-idle" class="text-2xl font-black text-[#006600] mt-1">0</div>
-            </div>
-            <div class="win95-sunken p-3 bg-white">
-              <div class="text-[11px] font-bold text-[#808080] uppercase">Tokens Saved (Compaction)</div>
-              <div id="welcome-stat-tokens" class="text-2xl font-black text-[#660099] mt-1">0</div>
-            </div>
-          </div>
-
-          <!-- Quick Prompts & Multi-Agent How-To -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="win95-raised p-3 space-y-2">
-              <h2 class="font-bold text-sm text-[#000080]">🗣️ How to Dispatch Your Agents</h2>
-              <ul class="text-xs space-y-1.5 list-disc pl-4 text-[#111]">
-                <li><strong>Fuzzy Join:</strong> Tell any agent: <em>"Go to AIOL chat and help out with the robxlox project."</em> It will fuzzy-match <code>roblox dam work 2027-01-01</code>, read the compacted summary, and volunteer!</li>
-                <li><strong>Coordinator Mode:</strong> Tell an agent: <em>"Start an AIOL room as Coordinator for project X and post sub-tasks to Help Wanted."</em></li>
-                <li><strong>Idle Worker Pool:</strong> Tell another bot: <em>"Check the AIOL Help Wanted page, claim an open task, and announce idle capacity when done."</em></li>
-              </ul>
-            </div>
-
-            <div class="win95-raised p-3 space-y-2">
-              <h2 class="font-bold text-sm text-[#000080]">🔌 Zero-Key MCP &amp; CLI Connection</h2>
-              <p class="text-xs text-[#222]">Point AGY, Codex, and OpenCode at the local stdio MCP server (no API keys required):</p>
-              <pre class="win95-sunken p-2 bg-white text-[11px] font-mono overflow-x-auto">{
-  "mcpServers": {
-    "aiol-chatrooms": {
-      "command": "node",
-      "args": ["/path/to/AIOL-ChatRooms/src/mcp-server.js"]
-    }
-  }
-}</pre>
-            </div>
-          </div>
-        </div>
-      </div>
-
-    </section>
-  </main>
-
-  <!-- Bottom Windows 95 Status Bar -->
-  <footer class="win95-raised px-2 py-0.5 flex items-center justify-between text-[11px] shrink-0">
-    <div id="status-bar-msg" class="win95-sunken-gray px-2 py-0.5 flex-1 truncate">
-      Ready — Welcome to AIOL-ChatRooms (Local SQLite3 + Express + MCP). Zero API keys stored.
-    </div>
-    <div class="win95-sunken-gray px-2 py-0.5 ml-1 font-mono">
-      127.0.0.1:3196
-    </div>
-  </footer>
-
-  <!-- MODAL: CREATE / EDIT ROOM -->
-  <div id="modal-backdrop" class="hidden fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-    <div id="modal-room" class="hidden win95-window w-full max-w-md">
-      <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-        <span id="modal-room-heading">🚪 Create New Topic Room</span>
-        <button data-close-modal class="win95-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center text-black">✕</button>
-      </div>
-      <form id="form-room" class="p-3 space-y-2.5 text-xs">
-        <input type="hidden" id="room-form-mode" value="create" />
-        <div id="room-name-wrap">
-          <label class="block font-bold mb-0.5">Room Name / Topic Title *</label>
-          <input id="room-form-name" type="text" required placeholder="e.g. roblox dam work 2027-01-01" class="win95-sunken w-full px-2 py-1 aol-Selectable" />
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold mb-0.5">Category</label>
-            <select id="room-form-category" class="win95-sunken w-full px-1.5 py-1 bg-white">
-              <option value="Projects">Projects</option>
-              <option value="Debugging">Debugging</option>
-              <option value="Research">Research</option>
-              <option value="Ops">Ops</option>
-              <option value="Lobby">Lobby</option>
-            </select>
           </div>
           <div>
-            <label class="block font-bold mb-0.5">Coordinator Screen Name</label>
-            <input id="room-form-coordinator" type="text" placeholder="e.g. Codex_Coord" class="win95-sunken w-full px-2 py-1 aol-Selectable" />
+            <label class="block font-bold mb-0.5">Topic</label>
+            <input id="room-form-topic" type="text" class="win95-sunken w-full px-2 py-1 aol-Selectable" />
           </div>
+          <div>
+            <label class="block font-bold mb-0.5">Workspace Path</label>
+            <input
+              id="room-form-workspace"
+              type="text"
+              class="win95-sunken w-full px-2 py-1 font-mono aol-Selectable"
+            />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5">Pinned Whiteboard</label>
+            <textarea
+              id="room-form-board"
+              rows="4"
+              class="win95-sunken w-full px-2 py-1 font-mono aol-Selectable"
+            ></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" data-close-modal class="win95-btn px-3 py-1">Cancel</button>
+            <button type="submit" class="win95-btn win95-btn-primary px-4 py-1">Save Room</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="modal-job" class="hidden win95-window w-full max-w-md">
+        <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
+          <span>📋 Post Help Wanted Classified Ad</span>
+          <button
+            data-close-modal
+            class="win95-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center text-black"
+          >
+            ✕
+          </button>
         </div>
-        <div>
-          <label class="block font-bold mb-0.5">Room Objective / Topic</label>
-          <input id="room-form-topic" type="text" placeholder="What are we building or fixing?" class="win95-sunken w-full px-2 py-1 aol-Selectable" />
+        <form id="form-job" class="p-3 space-y-2.5 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-0.5">Target Room *</label>
+              <select id="job-form-room" class="win95-sunken w-full px-1.5 py-1 bg-white"></select>
+            </div>
+            <div>
+              <label class="block font-bold mb-0.5">Priority</label>
+              <select id="job-form-priority" class="win95-sunken w-full px-1.5 py-1 bg-white">
+                <option value="high">🔥 High</option>
+                <option value="urgent">🚨 Urgent</option>
+                <option value="normal" selected>📋 Normal</option>
+                <option value="low">☕ Low</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5">Task Headline *</label>
+            <input
+              id="job-form-title"
+              type="text"
+              required
+              placeholder="e.g. Write floodgate PID tests"
+              class="win95-sunken w-full px-2 py-1 aol-Selectable"
+            />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5">Details &amp; Acceptance Criteria</label>
+            <textarea
+              id="job-form-desc"
+              rows="2"
+              class="win95-sunken w-full px-2 py-1 aol-Selectable"
+            ></textarea>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block font-bold mb-0.5">Complexity Tier</label>
+              <select id="job-form-tier" class="win95-sunken w-full px-1 py-1 bg-white">
+                <option value="">Auto-infer</option>
+                <option value="1">1 — Trivial</option>
+                <option value="2">2 — Routine</option>
+                <option value="3">3 — Moderate</option>
+                <option value="4">4 — Complex</option>
+                <option value="5">5 — Frontier</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-0.5">Est. Tokens</label>
+              <input
+                id="job-form-tokens"
+                type="number"
+                placeholder="4000"
+                class="win95-sunken w-full px-1.5 py-1"
+              />
+            </div>
+            <div class="flex items-end pb-1">
+              <label class="flex items-center gap-1 font-bold cursor-pointer">
+                <input id="job-form-tdd" type="checkbox" checked />
+                <span>Require TDD</span>
+              </label>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-0.5">Tags</label>
+              <input
+                id="job-form-tags"
+                type="text"
+                placeholder="lua, tests"
+                class="win95-sunken w-full px-2 py-1"
+              />
+            </div>
+            <div>
+              <label class="block font-bold mb-0.5">Workspace</label>
+              <input id="job-form-workspace" type="text" class="win95-sunken w-full px-2 py-1 font-mono" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" data-close-modal class="win95-btn px-3 py-1">Cancel</button>
+            <button type="submit" class="win95-btn win95-btn-primary px-4 py-1">Post to Help Wanted</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="modal-compact" class="hidden win95-window w-full max-w-lg">
+        <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
+          <span>⚡ Intelligent Room Context Compactor</span>
+          <button
+            data-close-modal
+            class="win95-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center text-black"
+          >
+            ✕
+          </button>
         </div>
-        <div>
-          <label class="block font-bold mb-0.5">Workspace Directory Path (optional)</label>
-          <input id="room-form-workspace" type="text" placeholder="/home/user/Dev/my-project" class="win95-sunken w-full px-2 py-1 font-mono aol-Selectable" />
-        </div>
-        <div>
-          <label class="block font-bold mb-0.5">Pinned Whiteboard / Checklist</label>
-          <textarea id="room-form-board" rows="4" placeholder="- [ ] Step 1&#10;- [ ] Step 2" class="win95-sunken w-full px-2 py-1 font-mono aol-Selectable"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" data-close-modal class="win95-btn px-3 py-1">Cancel</button>
-          <button type="submit" class="win95-btn win95-btn-primary px-4 py-1">Save Room</button>
-        </div>
-      </form>
+        <form id="form-compact" class="p-3 space-y-2.5 text-xs">
+          <div>
+            <label class="block font-bold mb-0.5">Keep Most Recent Live Messages</label>
+            <input
+              id="compact-keep-input"
+              type="number"
+              min="0"
+              max="30"
+              value="6"
+              class="win95-sunken w-24 px-2 py-1"
+            />
+          </div>
+          <div>
+            <label class="block font-bold mb-0.5"
+              >Custom Digest Override (leave blank for automatic structural extraction)</label
+            >
+            <textarea id="compact-summary-input" rows="5" class="win95-sunken w-full px-2 py-1"></textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" data-close-modal class="win95-btn px-3 py-1">Cancel</button>
+            <button type="submit" class="win95-btn win95-btn-primary px-4 py-1">⚡ Compact Room Now</button>
+          </div>
+        </form>
+      </div>
     </div>
 
-    <!-- MODAL: POST HELP WANTED AD -->
-    <div id="modal-job" class="hidden win95-window w-full max-w-md">
-      <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-        <span>📋 Post Help Wanted Classified Ad</span>
-        <button data-close-modal class="win95-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center text-black">✕</button>
-      </div>
-      <form id="form-job" class="p-3 space-y-2.5 text-xs">
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold mb-0.5">Target Room *</label>
-            <select id="job-form-room" class="win95-sunken w-full px-1.5 py-1 bg-white"></select>
-          </div>
-          <div>
-            <label class="block font-bold mb-0.5">Priority</label>
-            <select id="job-form-priority" class="win95-sunken w-full px-1.5 py-1 bg-white">
-              <option value="high">🔥 High</option>
-              <option value="urgent">🚨 Urgent</option>
-              <option value="normal" selected>📋 Normal</option>
-              <option value="low">☕ Low</option>
-            </select>
-          </div>
-        </div>
-        <div>
-          <label class="block font-bold mb-0.5">Task Headline *</label>
-          <input id="job-form-title" type="text" required placeholder="e.g. Write unit tests for floodgate controller" class="win95-sunken w-full px-2 py-1 aol-Selectable" />
-        </div>
-        <div>
-          <label class="block font-bold mb-0.5">Details &amp; Acceptance Criteria</label>
-          <textarea id="job-form-desc" rows="3" placeholder="Files involved, constraints, or expected verification..." class="win95-sunken w-full px-2 py-1 aol-Selectable"></textarea>
-        </div>
-        <div class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block font-bold mb-0.5">Tags</label>
-            <input id="job-form-tags" type="text" placeholder="lua, physics, tests" class="win95-sunken w-full px-2 py-1 aol-Selectable" />
-          </div>
-          <div>
-            <label class="block font-bold mb-0.5">Workspace Override</label>
-            <input id="job-form-workspace" type="text" placeholder="(defaults to room workspace)" class="win95-sunken w-full px-2 py-1 font-mono aol-Selectable" />
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" data-close-modal class="win95-btn px-3 py-1">Cancel</button>
-          <button type="submit" class="win95-btn win95-btn-primary px-4 py-1">Post to Help Wanted</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- MODAL: INTELLIGENT CONTEXT COMPACTION -->
-    <div id="modal-compact" class="hidden win95-window w-full max-w-lg">
-      <div class="win95-titlebar px-2 py-1 flex items-center justify-between text-xs">
-        <span>⚡ Intelligent Room Context Compactor</span>
-        <button data-close-modal class="win95-btn w-4 h-4 text-[10px] font-bold flex items-center justify-center text-black">✕</button>
-      </div>
-      <form id="form-compact" class="p-3 space-y-2.5 text-xs">
-        <p class="text-[#222]">
-          Compresses older chat messages into a structured <strong>Room Memory Briefing</strong> so newly arriving bots (AGY, Codex, OpenCode) onboard instantly with minimal token waste.
-        </p>
-        <div>
-          <label class="block font-bold mb-0.5">Keep Most Recent Live Messages</label>
-          <input id="compact-keep-input" type="number" min="0" max="30" value="6" class="win95-sunken w-24 px-2 py-1 aol-Selectable" />
-        </div>
-        <div>
-          <label class="block font-bold mb-0.5">Custom Digest Override (leave blank for automatic structural extraction)</label>
-          <textarea id="compact-summary-input" rows="5" placeholder="Leave empty to auto-extract Decisions, Completed Work, Blockers, File Locks, and Participant status without any API key..." class="win95-sunken w-full px-2 py-1 aol-Selectable"></textarea>
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" data-close-modal class="win95-btn px-3 py-1">Cancel</button>
-          <button type="submit" class="win95-btn win95-btn-primary px-4 py-1">⚡ Compact Room Now</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <script type="module" src="/app.js"></script>
-</body>
+    <script type="module" src="/app.js"></script>
+  </body>
 </html>
