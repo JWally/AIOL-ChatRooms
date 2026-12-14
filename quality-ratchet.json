@@ -2,8 +2,8 @@
   "version": 1,
   "files": {
     "src/cli-commands.js": {
-      "fileLines": 248,
-      "functionLines": 19,
+      "fileLines": 245,
+      "functionLines": 16,
       "cyclomaticComplexity": 9,
       "cognitiveComplexity": 7
     },
@@ -67,6 +67,12 @@
       "cyclomaticComplexity": 17,
       "cognitiveComplexity": 15
     },
+    "src/keepawake.js": {
+      "fileLines": 221,
+      "functionLines": 57,
+      "cyclomaticComplexity": 16,
+      "cognitiveComplexity": 7
+    },
     "src/mcp-handlers.js": {
       "fileLines": 329,
       "functionLines": 28,
@@ -84,6 +90,12 @@
       "functionLines": 16,
       "cyclomaticComplexity": 6,
       "cognitiveComplexity": 2
+    },
+    "src/media.js": {
+      "fileLines": 157,
+      "functionLines": 59,
+      "cyclomaticComplexity": 10,
+      "cognitiveComplexity": 4
     },
     "src/planner.js": {
       "fileLines": 334,
@@ -104,9 +116,9 @@
       "cognitiveComplexity": 4
     },
     "src/routes-subscribe.js": {
-      "fileLines": 197,
-      "functionLines": 48,
-      "cyclomaticComplexity": 18,
+      "fileLines": 196,
+      "functionLines": 37,
+      "cyclomaticComplexity": 9,
       "cognitiveComplexity": 11
     },
     "src/routes-work.js": {
@@ -116,8 +128,8 @@
       "cognitiveComplexity": 2
     },
     "src/server.js": {
-      "fileLines": 76,
-      "functionLines": 53,
+      "fileLines": 71,
+      "functionLines": 49,
       "cyclomaticComplexity": 5,
       "cognitiveComplexity": 1
     },
@@ -134,8 +146,8 @@
       "cognitiveComplexity": 8
     },
     "public/app.js": {
-      "fileLines": 366,
-      "functionLines": 132,
+      "fileLines": 365,
+      "functionLines": 131,
       "cyclomaticComplexity": 8,
       "cognitiveComplexity": 6
     },
@@ -146,19 +158,25 @@
       "cognitiveComplexity": 5
     },
     "public/dm-ui.js": {
-      "fileLines": 148,
+      "fileLines": 140,
       "functionLines": 24,
       "cyclomaticComplexity": 11,
       "cognitiveComplexity": 9
     },
     "public/guide.js": {
-      "fileLines": 133,
+      "fileLines": 132,
       "functionLines": 63,
       "cyclomaticComplexity": 11,
       "cognitiveComplexity": 4
     },
+    "public/icons.js": {
+      "fileLines": 66,
+      "functionLines": 7,
+      "cyclomaticComplexity": 4,
+      "cognitiveComplexity": 1
+    },
     "public/mentions.js": {
-      "fileLines": 270,
+      "fileLines": 264,
       "functionLines": 101,
       "cyclomaticComplexity": 13,
       "cognitiveComplexity": 8
@@ -169,15 +187,21 @@
       "cyclomaticComplexity": 20,
       "cognitiveComplexity": 6
     },
+    "public/multimedia.js": {
+      "fileLines": 93,
+      "functionLines": 22,
+      "cyclomaticComplexity": 6,
+      "cognitiveComplexity": 4
+    },
     "public/notifications.js": {
-      "fileLines": 206,
+      "fileLines": 199,
       "functionLines": 95,
       "cyclomaticComplexity": 16,
       "cognitiveComplexity": 10
     },
     "public/render.js": {
-      "fileLines": 242,
-      "functionLines": 39,
+      "fileLines": 241,
+      "functionLines": 37,
       "cyclomaticComplexity": 11,
       "cognitiveComplexity": 6
     },

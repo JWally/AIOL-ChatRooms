@@ -1,7 +1,14 @@
 /** Cross-channel Pub/Sub subscription routes (`/api/subscribe/cursor` & `/api/subscribe`). */
 import { isDmRoom, selectNewPubSubRooms, selectPubSubRooms } from './dm.js';
+import {
+  ensureKeepawakeRoom,
+  isKeepawakeNoise,
+  pruneKeepawakeMessages,
+  registerKeepawakeRoutes,
+} from './keepawake.js';
 
 const EVENT_PRESENCE_UPDATED = 'presence:updated';
+const MAX_DELIVERY_BATCH = 200;
 
 function computeHeadCursor(store) {
   const rooms = store.listRooms();
@@ -23,23 +30,26 @@ function isMentionForHandle(content, handleLower) {
   return text.includes(`@${handleLower}`) || text.includes(handleLower);
 }
 
-function shouldIncludeMessage(msg, { handle, handleLower, mentionsOnly }) {
+function shouldIncludeMessage(msg, { handle, handleLower, mentionsOnly, roomFilter }) {
   if (handle && msg.handle === handle) return false;
   if (msg.handle === 'OnlineHost') return false;
+  const mentioned = isMentionForHandle(msg.content, handleLower);
+  if (isKeepawakeNoise(msg, roomFilter, mentioned)) return false;
   if (msg.is_dm) return true;
   if (!mentionsOnly) return true;
-  if (isMentionForHandle(msg.content, handleLower)) return true;
+  if (mentioned) return true;
   return msg.agent_type === 'human' && msg.room_id === 'town-square';
 }
 
 function collectRoomMessages(store, rooms, sinceMsgId, filterOpts) {
   const messages = [];
   const mentions = [];
+  const selectSince = store.db.prepare('SELECT * FROM messages WHERE room_id = ? AND id > ? ORDER BY id ASC');
   for (const r of rooms) {
     if (!r.last_message || r.last_message.id <= sinceMsgId) continue;
     const dmRoom = isDmRoom(r);
-    const state = store.getRoomState(r.id, { sinceId: sinceMsgId, limit: 100 });
-    for (const m of state.messages) {
+    const rows = selectSince.all(r.id, sinceMsgId);
+    for (const m of rows) {
       const enriched = { ...m, room_id: r.id, room_name: r.name, is_dm: dmRoom };
       if (!shouldIncludeMessage(enriched, filterOpts)) continue;
       messages.push(enriched);
@@ -52,68 +62,64 @@ function collectRoomMessages(store, rooms, sinceMsgId, filterOpts) {
 }
 
 function collectPubSubDelta(store, opts) {
-  const cursor = computeHeadCursor(store);
+  const head = computeHeadCursor(store);
   const allRooms = store.listRooms();
   const targetRooms = selectPubSubRooms(allRooms, opts.roomFilter, opts.handleLower);
   const newRooms = selectNewPubSubRooms(allRooms, opts.knownRooms, opts.handleLower);
-
   const newJobs = store
     .listHelpWanted({ status: 'open' })
     .filter((j) => j.id > opts.sinceJobId && (!opts.handle || j.posted_by !== opts.handle));
 
-  const { messages, mentions } = collectRoomMessages(store, targetRooms, opts.sinceMsgId, {
+  const { messages: allMessages, mentions } = collectRoomMessages(store, targetRooms, opts.sinceMsgId, {
     handle: opts.handle,
     handleLower: opts.handleLower,
     mentionsOnly: opts.mentionsOnly,
+    roomFilter: opts.roomFilter,
   });
 
+  const truncated = allMessages.length > MAX_DELIVERY_BATCH;
+  const messages = truncated ? allMessages.slice(0, MAX_DELIVERY_BATCH) : allMessages;
+  const cursor = truncated ? { ...head, latest_msg_id: messages.at(-1).id } : head;
+  const deliveredMentions = truncated ? mentions.filter((m) => m.id <= cursor.latest_msg_id) : mentions;
+
   const hasActivity = newRooms.length > 0 || newJobs.length > 0 || messages.length > 0;
-  return { hasActivity, cursor, mentions, messages, new_jobs: newJobs, new_rooms: newRooms };
+  return {
+    hasActivity,
+    cursor,
+    mentions: deliveredMentions,
+    messages,
+    new_jobs: newJobs,
+    new_rooms: newRooms,
+  };
+}
+
+function parseCsvSet(raw, fallback = []) {
+  const str = typeof raw === 'string' ? raw.trim() : '';
+  if (!str) return new Set(fallback);
+  return new Set(
+    str
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+  );
+}
+
+function parseCursorValue(raw, fallback) {
+  if (raw === undefined || raw === '' || raw === 'latest') return fallback;
+  return Math.max(0, Number(raw) || 0);
 }
 
 function parseSubscribeOptions(query, store) {
   const head = computeHeadCursor(store);
   const handle = String(query.handle || '').trim();
-  const rawSinceMsg = query.since_msg_id;
-  const rawSinceJob = query.since_job_id;
-  const sinceMsgId =
-    rawSinceMsg === undefined || rawSinceMsg === '' || rawSinceMsg === 'latest'
-      ? head.latest_msg_id
-      : Math.max(0, Number(rawSinceMsg) || 0);
-  const sinceJobId =
-    rawSinceJob === undefined || rawSinceJob === '' || rawSinceJob === 'latest'
-      ? head.latest_job_id
-      : Math.max(0, Number(rawSinceJob) || 0);
-
-  const roomsCsv = String(query.rooms || '').trim();
-  const roomFilter = new Set(
-    roomsCsv
-      ? roomsCsv
-          .split(',')
-          .map((s) => s.trim())
-          .filter(Boolean)
-      : [],
-  );
-
-  const knownCsv = query.known_rooms;
-  const knownRooms =
-    typeof knownCsv === 'string' && knownCsv.trim()
-      ? new Set(
-          knownCsv
-            .split(',')
-            .map((s) => s.trim())
-            .filter(Boolean),
-        )
-      : new Set(head.room_ids);
-
   return {
     handle,
     handleLower: handle.toLowerCase(),
     agentType: String(query.agent_type || 'bot'),
-    sinceMsgId,
-    sinceJobId,
-    roomFilter,
-    knownRooms,
+    sinceMsgId: parseCursorValue(query.since_msg_id, head.latest_msg_id),
+    sinceJobId: parseCursorValue(query.since_job_id, head.latest_job_id),
+    roomFilter: parseCsvSet(query.rooms),
+    knownRooms: parseCsvSet(query.known_rooms, head.room_ids),
     mentionsOnly: query.mentions_only === '1' || query.mentions_only === 'true',
     settleMs: Math.min(3000, Math.max(0, Number(query.settle_ms ?? 200))),
     timeoutMs: Math.min(600000, Math.max(500, Number(query.timeout_ms || 300000))),
@@ -131,7 +137,6 @@ function waitForPubSubActivity({ store, bus, opts, res }) {
 
     let settled = false;
     let coalesceTimer = null;
-
     const finish = (timedOut) => {
       if (settled) return;
       settled = true;
@@ -146,29 +151,23 @@ function waitForPubSubActivity({ store, bus, opts, res }) {
 
     const onBusEvent = (packet) => {
       if (packet?.event === EVENT_PRESENCE_UPDATED) return;
-      const check = collectPubSubDelta(store, opts);
-      if (!check.hasActivity) return;
-      if (opts.settleMs <= 0) {
-        finish(false);
-        return;
-      }
-      if (!coalesceTimer) {
-        coalesceTimer = setTimeout(() => finish(false), opts.settleMs);
-      }
+      if (packet?.payload?.room_id === 'keepawake') pruneKeepawakeMessages(store);
+      if (!collectPubSubDelta(store, opts).hasActivity) return;
+      if (opts.settleMs <= 0) finish(false);
+      else if (!coalesceTimer) coalesceTimer = setTimeout(() => finish(false), opts.settleMs);
     };
 
     const onDisconnect = () => finish(true);
     const timeoutTimer = setTimeout(() => finish(true), opts.timeoutMs);
-
     bus.on('sse', onBusEvent);
     res?.on?.('close', onDisconnect);
   });
 }
 
 export function registerSubscribeRoutes(app, { store, bus, broadcast }) {
-  app.get('/api/subscribe/cursor', (_req, res) => {
-    res.json(computeHeadCursor(store));
-  });
+  ensureKeepawakeRoom(store);
+  registerKeepawakeRoutes(app, { store, broadcast });
+  app.get('/api/subscribe/cursor', (_req, res) => res.json(computeHeadCursor(store)));
 
   app.get('/api/subscribe', async (req, res) => {
     let releaseHook = () => {};

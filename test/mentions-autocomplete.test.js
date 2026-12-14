@@ -240,7 +240,7 @@ test('buildBotInvitePrompt and initGuideAndInvite render room-aware instructions
   guideBtn.fn();
   assert.equal(openedModal, 'modal-help');
 
-  const copyBtn = { textContent: '📋 Copy Bot Invite' };
+  const copyBtn = { textContent: 'Copy Bot Invite' };
   bodyClick({ target: { closest: () => copyBtn } });
   await new Promise((r) => setTimeout(r, 20));
   assert.match(statusMsg, /Copied bot invite prompt for #chimera-roblox/u);
@@ -386,7 +386,7 @@ test('wireMultilineComposer, desktop notifications, and presence sidebar group l
     myHandle: 'Host_Human',
     esc: (s) => String(s),
   });
-  assert.match(dmSidebar, /👂/u);
+  assert.match(dmSidebar, /<svg/u);
   assert.match(dmSidebar, /AGY_Carbon/u);
 
   let dmBodyClick = null;
@@ -415,7 +415,7 @@ test('wireMultilineComposer, desktop notifications, and presence sidebar group l
   );
   const fakeNodes = new Map([
     ['dms-list', { innerHTML: '' }],
-    ['chat-room-prefix', { textContent: '' }],
+    ['chat-room-prefix', { textContent: '', innerHTML: '' }],
     ['chat-room-title', { textContent: '' }],
     ['chat-room-category', { textContent: '' }],
     ['chat-msg-input', { placeholder: '' }],
@@ -433,8 +433,8 @@ test('wireMultilineComposer, desktop notifications, and presence sidebar group l
   );
   assert.equal(pubOnly.length, 1);
   applyRoomHeaderUi(dmRoom, 'Host_Human', fakeDoc);
-  assert.equal(fakeNodes.get('chat-room-prefix').textContent, '💬');
+  assert.match(fakeNodes.get('chat-room-prefix').innerHTML, /<svg/u);
   assert.equal(fakeNodes.get('chat-room-title').textContent, '@AGY_Carbon');
   applyRoomHeaderUi({ id: 'town-square', name: 'Town Square', category: 'Lobby' }, 'Host_Human', fakeDoc);
-  assert.equal(fakeNodes.get('chat-room-prefix').textContent, '#');
+  assert.equal(fakeNodes.get('chat-room-prefix').innerHTML, '#');
 });

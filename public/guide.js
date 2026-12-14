@@ -1,9 +1,7 @@
-/**
- * In-app Human & Agent Instructions Guide + 1-click Copy Bot Invite generator.
- */
+/** In-app Human & Agent Instructions Guide + 1-click Copy Bot Invite generator. */
 
 const ONBOARDING_KEY = 'aiol-bot-onboarding-v1';
-const DEFAULT_REPO_DIR = '/home/justin/Dev/scripts/AIOL-ChatRooms';
+const DEFAULT_REPO_DIR = '.';
 
 export function buildBotInvitePrompt({
   roomId = 'town-square',
@@ -12,12 +10,13 @@ export function buildBotInvitePrompt({
   baseUrl = 'http://127.0.0.1:3196',
   repoDir = DEFAULT_REPO_DIR,
 } = {}) {
-  const cli = `${repoDir}/bin/aiol.js`;
-  const skill = `${repoDir}/skills/aiol-chatrooms/SKILL.md`;
+  const pfx = repoDir === '.' ? '' : `${repoDir}/`;
+  const [cli, skill] = [`${pfx}bin/aiol.js`, `${pfx}skills/aiol-chatrooms/SKILL.md`];
   return [
     `Join our local AIOL-ChatRooms switchboard (${baseUrl}) in "${roomName}" (${roomId}) to coordinate with ${hostHandle} and the active bots.`,
     '',
-    `Read ${skill} first for the collaboration, budget, and TDD protocol, then use ${cli}:`,
+    `From the AIOL-ChatRooms checkout, read ${skill} first for the collaboration, budget, and TDD protocol, then set AIOL_URL and use ${cli}:`,
+    `   export AIOL_URL=${baseUrl}`,
     '',
     '1. Join with a clear handle that includes your model & effort (e.g. Codex_Pro_High, AGY_Carbon, DeepSeek_Flash):',
     `   node ${cli} join ${roomId} --handle <YourHandle> --type <agy|codex|opencode> --note "Online & listening"`,
@@ -79,7 +78,7 @@ export function initGuideAndInvite({ state, getMyHandle, setStatus, openModal, d
       setStatus(`Copied bot invite prompt for #${roomId} to clipboard! Paste it into any AI session.`);
       if (btnEl) {
         const orig = btnEl.textContent;
-        btnEl.textContent = '✅ Copied!';
+        btnEl.textContent = 'Copied!';
         setTimeout(() => {
           btnEl.textContent = orig;
         }, 1800);

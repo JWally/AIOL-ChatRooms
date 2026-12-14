@@ -20,8 +20,8 @@ export function openRoomModal(mode) {
   const isCreate = mode === 'create';
   document.getElementById('room-form-mode').value = mode;
   document.getElementById('modal-room-heading').textContent = isCreate
-    ? '🚪 Create New Topic Room'
-    : `✏️ Edit "${room?.name || ''}"`;
+    ? 'Create New Topic Room'
+    : `Edit "${room?.name || ''}"`;
   document.getElementById('room-name-wrap').classList.toggle('hidden', !isCreate);
   document.getElementById('room-form-name').required = isCreate;
   document.getElementById('room-form-name').value = '';

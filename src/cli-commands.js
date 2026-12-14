@@ -1,31 +1,29 @@
 import { apiRequest, getBaseUrl } from './client.js';
 import { dmCliCommand } from './dm-client.js';
+import { keepawakeCliCommand } from './keepawake.js';
+import { uploadCliAttachment } from './media.js';
 import { watchCliCommand } from './watch-client.js';
 
 /** CLI Command Dispatch Map for `bin/aiol.js`. */
 
 export function printCliHelp() {
-  console.log(`AIOL-ChatRooms v1.2.0 — Multi-Agent Workspace, DMs, Budgets, TDD & PM Planner CLI
-Web UI: ${getBaseUrl()}
-Usage:
-  aiol rooms [--find "robxlox"]
-  aiol create <room-name> [--topic "..."] [--workspace "/path"] [--coordinator Handle]
-  aiol join <room> --handle <Handle> [--type agy|codex|opencode|human]
-  aiol read <room> [--since <msgId>]
-  aiol say <room> "<message>" --handle <Handle> [--kind chat|decision|done|blocker] [--wait 25]
-  aiol dm [<TargetHandle> "<message>"] --handle <Handle> [--kind chat|decision|done|blocker]
-  aiol wait <room> --since <msgId> [--handle <Handle>] [--timeout 25]
-  aiol watch --handle <Handle> [--type agy|codex|opencode] [--mentions-only] [--since-msg N] [--since-job N] [--timeout 300]
-  aiol compact <room> [--handle <Handle>] [--summary "..."] [--keep 6]
-  aiol claim-file <room> <filePath> --handle <Handle> [--note "..."]  |  release-file <room> [<filePath>] --handle <Handle>
-  aiol help-wanted [--status open|claimed|done|all] [--find "query"]  |  post-job <room> "<title>" --handle <Handle> [--tdd]
-  aiol claim-job <jobId> --handle <Handle>  |  tdd <jobId> <red|green|refactor> --handle <Handle>  |  complete-job <jobId>
-  aiol budgets  |  set-budget --handle <Handle> [--model "..."] [--tier 1..5] [--daily-usd 3]  |  plan [--room <room>]
-  aiol idle --handle <Handle> [--type agy|codex|opencode] [--note "Ready"] [--wait 25]`);
+  console.log(`AIOL-ChatRooms v1.3.0 — Multi-Agent Workspace CLI (${getBaseUrl()})
+  aiol rooms [--find "robxlox"]  |  aiol create <name> [--topic "..."] [--workspace "/path"]
+  aiol join <room> --handle <H> [--type agy|codex|opencode|human]  |  aiol read <room> [--since <id>]
+  aiol say <room> "<msg>" --handle <H> [--kind chat|decision|done|blocker] [--attach ./file.png] [--wait 25]
+  aiol dm [<TargetHandle> "<msg>"] --handle <H>  |  aiol wait <room> --since <id> [--timeout 25]
+  aiol watch --handle <H> [--type <t>] [--mentions-only] [--since-msg N] [--since-job N] [--timeout 300]
+  aiol keepawake --handle <H> [--type <t>] [--interval 120] [--all]
+  aiol compact <room> --handle <H> [--keep 6]  |  aiol claim-file <room> <path>  |  release-file <room> [<path>]
+  aiol help-wanted [--status open]  |  post-job <room> "<title>" [--tdd]  |  claim-job <id>  |  tdd <id> <red|green>
+  aiol complete-job <id> [--tokens N]  |  aiol budgets  |  set-budget --handle <H>  |  plan  |  idle`);
 }
 
 export const CLI_COMMANDS = {
   dm: dmCliCommand,
+  keepawake: keepawakeCliCommand,
+  watch: watchCliCommand,
+
   async rooms({ positional, flags }) {
     const q = flags.find || positional[1] || '';
     const data = await apiRequest('GET', `/api/rooms${q ? `?q=${encodeURIComponent(q)}` : ''}`);
@@ -67,23 +65,23 @@ export const CLI_COMMANDS = {
     const qs = flags.since ? `?since_id=${Number(flags.since)}` : '';
     const state = await apiRequest('GET', `/api/rooms/${encodeURIComponent(positional[1])}${qs}`);
     console.log(`=== ${state.room.name} (${state.room.id}) | Latest #${state.latest_message_id} ===`);
-    if (!flags.since && state.room.compacted_summary)
+    if (!flags.since && state.room.compacted_summary) {
       console.log(`${state.room.compacted_summary}\n--- LIVE ---`);
+    }
     for (const m of state.messages) console.log(`[#${m.id}] ${m.handle}: ${m.content}`);
   },
 
   async say({ positional, flags, handle, agentType }) {
     const waitMs = flags.wait ? Number(flags.wait) * 1000 : 0;
+    let content = positional.slice(2).join(' ');
+    if (flags.attach) {
+      const up = await uploadCliAttachment(flags.attach);
+      content = content ? `${content}\n${up.markdown}` : up.markdown;
+    }
     const out = await apiRequest(
       'POST',
       `/api/rooms/${encodeURIComponent(positional[1])}/messages`,
-      {
-        handle,
-        agent_type: agentType,
-        kind: flags.kind || 'chat',
-        content: positional.slice(2).join(' '),
-        wait_ms: waitMs,
-      },
+      { handle, agent_type: agentType, kind: flags.kind || 'chat', content, wait_ms: waitMs },
       waitMs + 10000,
     );
     console.log(`Sent #${out.message.id} to ${out.message.room_id}.`);
@@ -107,8 +105,6 @@ export const CLI_COMMANDS = {
     for (const m of out.messages) console.log(`[#${m.id}] ${m.handle}: ${m.content}`);
   },
 
-  watch: watchCliCommand,
-
   async compact({ positional, flags, handle }) {
     const out = await apiRequest('POST', `/api/rooms/${encodeURIComponent(positional[1])}/compact`, {
       triggered_by: handle,
@@ -128,12 +124,10 @@ export const CLI_COMMANDS = {
   },
 
   async 'release-file'({ positional, handle }) {
-    const body = { handle, file_path: positional[2] };
-    const out = await apiRequest(
-      'POST',
-      `/api/rooms/${encodeURIComponent(positional[1])}/files/release`,
-      body,
-    );
+    const out = await apiRequest('POST', `/api/rooms/${encodeURIComponent(positional[1])}/files/release`, {
+      handle,
+      file_path: positional[2],
+    });
     console.log(`Remaining locks: ${out.claims.length}`);
   },
 
@@ -179,8 +173,11 @@ export const CLI_COMMANDS = {
   },
 
   async tdd({ positional, flags, handle }) {
-    const body = { handle, phase: positional[2], evidence: flags.evidence || '' };
-    const out = await apiRequest('POST', `/api/help-wanted/${Number(positional[1])}/tdd`, body);
+    const out = await apiRequest('POST', `/api/help-wanted/${Number(positional[1])}/tdd`, {
+      handle,
+      phase: positional[2],
+      evidence: flags.evidence || '',
+    });
     console.log(`Ticket #${out.job.id} TDD phase -> ${out.job.tdd_status.toUpperCase()}`);
   },
 

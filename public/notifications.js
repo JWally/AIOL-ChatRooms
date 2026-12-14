@@ -1,5 +1,6 @@
 /** Desktop Push Notifications (Web Notification API on localhost) & Slack Multiline Composer. */
 import { formatIncomingMessageToast } from './dm-ui.js';
+import { icon, statusIcon } from './icons.js';
 
 const ALERTS_KEY = 'aiol-desktop-alerts-v1';
 
@@ -34,7 +35,7 @@ export function initDesktopNotifications({
   }
 
   const syncUi = () => {
-    if (iconEl) iconEl.textContent = enabled ? '🔔' : '🔕';
+    if (iconEl) iconEl.innerHTML = icon(enabled ? 'bell' : 'bellOff', 'w-3.5 h-3.5');
     if (labelEl) labelEl.textContent = enabled ? 'Alerts On' : 'Alerts Off';
     btn?.classList?.toggle('win95-btn-active', enabled);
   };
@@ -126,14 +127,6 @@ export function wireMultilineComposer({ formEl, inputEl }) {
   });
   return { resetHeight: () => (inputEl.style.height = 'auto') };
 }
-const PRESENCE_ICONS = {
-  listening: '👂',
-  idle: '🟢',
-  coordinating: '👑',
-  working: '⚙️',
-  online: '🔵',
-  offline: '⚪',
-};
 export function formatShortAge(seconds) {
   if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return 'never spoke';
   if (seconds < 60) return 'just now';
@@ -143,7 +136,7 @@ export function formatShortAge(seconds) {
 }
 
 function renderActiveBuddyRow(p, esc) {
-  const icon = PRESENCE_ICONS[p.status] || '🔵';
+  const presIcon = statusIcon(p.status, 'w-3.5 h-3.5');
   const quietHook = p.has_live_hook && (p.last_spoke_age_seconds === null || p.last_spoke_age_seconds > 3600);
   const statusCls = quietHook
     ? 'text-amber-300'
@@ -159,10 +152,10 @@ function renderActiveBuddyRow(p, esc) {
     : '';
   return `<div class="rounded-md px-2 py-1.5 hover:bg-white/8 transition-colors">
     <div class="flex items-center justify-between gap-1.5">
-      <button type="button" data-ping-handle="${esc(p.handle)}" title="Click to @mention in chat" class="font-medium text-white/95 truncate hover:underline cursor-pointer text-left">${icon} ${esc(p.handle)}</button>
+      <button type="button" data-ping-handle="${esc(p.handle)}" title="Click to @mention in chat" class="flex items-center gap-1.5 font-medium text-white/95 truncate hover:underline cursor-pointer text-left">${presIcon} <span class="truncate">${esc(p.handle)}</span></button>
       <div class="flex items-center gap-1 shrink-0">
         <span class="text-[10px] uppercase font-semibold ${statusCls}">${quietHook ? 'QUIET HOOK' : esc(p.status)}</span>
-        <button type="button" data-open-dm="${esc(p.handle)}" title="1:1 Direct Message @${esc(p.handle)}" class="px-1 rounded hover:bg-white/15 text-[11px] cursor-pointer">💬</button>
+        <button type="button" data-open-dm="${esc(p.handle)}" title="1:1 Direct Message @${esc(p.handle)}" class="px-1 rounded hover:bg-white/15 text-white/75 hover:text-white cursor-pointer">${icon('chat', 'w-3 h-3')}</button>
       </div>
     </div>
     <div class="text-[10px] text-white/55 flex items-center justify-between mt-0.5">
@@ -187,10 +180,10 @@ export function renderPresenceSidebar(presence, esc) {
   const offlineRows = offline
     .map(
       (p) => `<div class="px-2 py-1 flex items-center justify-between gap-1.5 opacity-60 hover:opacity-95">
-        <button type="button" data-ping-handle="${esc(p.handle)}" class="truncate text-[11px] text-white/80 hover:underline cursor-pointer text-left">⚪ ${esc(p.handle)}</button>
+        <button type="button" data-ping-handle="${esc(p.handle)}" class="flex items-center gap-1 truncate text-[11px] text-white/80 hover:underline cursor-pointer text-left">${statusIcon('offline', 'w-3 h-3 text-white/45')} <span class="truncate">${esc(p.handle)}</span></button>
         <div class="flex items-center gap-1 shrink-0">
           <span class="text-[10px] font-mono text-white/50">${esc(formatShortAge(p.age_seconds))}</span>
-          <button type="button" data-open-dm="${esc(p.handle)}" title="1:1 Direct Message @${esc(p.handle)}" class="px-1 rounded hover:bg-white/15 text-[10px] cursor-pointer">💬</button>
+          <button type="button" data-open-dm="${esc(p.handle)}" title="1:1 Direct Message @${esc(p.handle)}" class="px-1 rounded hover:bg-white/15 text-white/70 hover:text-white cursor-pointer">${icon('chat', 'w-3 h-3')}</button>
         </div>
       </div>`,
     )

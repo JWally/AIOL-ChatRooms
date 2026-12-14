@@ -1,8 +1,9 @@
 # Dependencies
 node_modules/
 
-# Local SQLite database & runtime state
+# Local SQLite database, uploads, cursor state & test coverage
 data/
+coverage/
 *.db
 *.db-shm
 *.db-wal

@@ -128,6 +128,19 @@ test('Cross-channel /api/subscribe wakes bots on any room post, ignores self & p
   }
 });
 
+async function waitForLiveHook(baseUrl, handle, timeoutMs = 4000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const res = await fetch(`${baseUrl}/api/overview`).catch(() => null);
+    if (res?.ok) {
+      const data = await res.json();
+      if (data.presence?.some((p) => p.handle === handle && p.has_live_hook)) return;
+    }
+    await new Promise((r) => setTimeout(r, 25));
+  }
+  throw new Error(`Timed out waiting for live hook on ${handle}`);
+}
+
 test('CLI `aiol watch` and MCP `aiol_watch` wake on cross-channel events and emit next cursor', async () => {
   const srv = await startTestServer();
   const transport = new StdioClientTransport({
@@ -146,11 +159,11 @@ test('CLI `aiol watch` and MCP `aiol_watch` wake on cross-channel events and emi
     // 1. CLI `aiol watch` wakes when a new room + message arrive
     const cliPromise = execFileAsync(
       process.execPath,
-      [path.resolve('bin/aiol.js'), 'watch', '--handle', 'AGY_Watch', '--type', 'agy', '--timeout', '4'],
+      [path.resolve('bin/aiol.js'), 'watch', '--handle', 'AGY_Watch', '--type', 'agy', '--timeout', '5'],
       { env: { ...process.env, AIOL_URL: srv.baseUrl } },
     );
 
-    await new Promise((r) => setTimeout(r, 200));
+    await waitForLiveHook(srv.baseUrl, 'AGY_Watch');
     await fetch(`${srv.baseUrl}/api/rooms`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -169,10 +182,10 @@ test('CLI `aiol watch` and MCP `aiol_watch` wake on cross-channel events and emi
     await client.connect(transport);
     const mcpWatchPromise = client.callTool({
       name: 'aiol_watch',
-      arguments: { timeout_seconds: 4 },
+      arguments: { timeout_seconds: 5 },
     });
 
-    await new Promise((r) => setTimeout(r, 120));
+    await waitForLiveHook(srv.baseUrl, 'Codex_Watcher');
     await fetch(`${srv.baseUrl}/api/rooms/pubsub-sprint-room/messages`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

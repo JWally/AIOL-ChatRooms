@@ -8,6 +8,7 @@ import * as render from './render.js';
 const { renderStats, renderSidebarRooms, renderBuddyList, renderCurrentRoom, renderHelpWanted } = render;
 import { renderBudgetsView, runPmSchedule, wireBudgetEvents } from './budgets-ui.js';
 import { openModal, closeModals, openRoomModal, openPostJobModal } from './modals.js';
+import { hydrateIcons, icon } from './icons.js';
 
 const VIEWS = ['chat', 'help-wanted', 'budgets', 'welcome'];
 function switchView(view) {
@@ -17,10 +18,7 @@ function switchView(view) {
     document.getElementById(`tab-btn-${v}`)?.classList.toggle('win95-btn-active', v === view);
   }
   if (view === 'help-wanted') loadHelpWanted().catch((err) => setStatus(err.message));
-  if (view === 'budgets') {
-    renderBudgetsView();
-    runPmSchedule().catch((err) => setStatus(err.message));
-  }
+  if (view === 'budgets') (renderBudgetsView(), runPmSchedule().catch((err) => setStatus(err.message)));
 }
 
 async function loadOverview() {
@@ -72,10 +70,7 @@ async function handleDelegatedClick(e) {
     await loadRoom(roomEl.dataset.roomSelect || roomEl.dataset.jumpRoom);
     return;
   }
-  if (e.target.closest('[data-close-modal]') || e.target.id === 'modal-backdrop') {
-    closeModals();
-    return;
-  }
+  if (e.target.closest('[data-close-modal]') || e.target.id === 'modal-backdrop') return closeModals();
   const releaseBtn = e.target.closest('[data-release-file]');
   if (releaseBtn) {
     await api('POST', `/api/rooms/${encodeURIComponent(state.currentRoomId)}/files/release`, {
@@ -130,8 +125,7 @@ async function handleJobActions(e) {
       handle: getMyHandle(),
       resolution_note: note,
     }).catch((err) => window.alert(err.message));
-    await loadHelpWanted();
-    await loadOverview();
+    await Promise.all([loadHelpWanted(), loadOverview()]);
     return;
   }
   const dismissBtn = e.target.closest('[data-dismiss-job]');
@@ -139,23 +133,33 @@ async function handleJobActions(e) {
     await api('POST', `/api/help-wanted/${dismissBtn.dataset.dismissJob}/dismiss`, {
       handle: getMyHandle(),
     }).catch((err) => window.alert(err.message));
-    await loadHelpWanted();
-    await loadOverview();
+    await Promise.all([loadHelpWanted(), loadOverview()]);
   }
 }
 
 function wireToolbarAndChat() {
+  const wireDrawer = (sel, d) => {
+    for (const el of document.querySelectorAll(sel))
+      el.addEventListener('click', () =>
+        ['hidden', 'flex'].forEach((c) => document.getElementById(d)?.classList.toggle(c)),
+      );
+  };
+  wireDrawer('#btn-toggle-sidebar, #btn-close-sidebar', 'left-sidebar');
+  wireDrawer('#btn-toggle-details, #btn-close-details', 'right-details-rail');
+  wireDrawer('#btn-mobile-menu', 'topbar-secondary-controls');
   document.getElementById('my-handle-input').addEventListener('input', (e) => {
     document.getElementById('header-screenname').textContent = e.target.value.trim() || 'Host_Human';
     renderSidebarRooms();
     guideCtrl?.refreshPreviews();
   });
-  document
-    .querySelectorAll('[data-nav]')
-    .forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.nav)));
+  for (const btn of document.querySelectorAll('[data-nav]'))
+    btn.addEventListener('click', () => switchView(btn.dataset.nav));
   document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
     state.sfxEnabled = !state.sfxEnabled;
-    document.getElementById('sfx-icon').textContent = state.sfxEnabled ? '🔊' : '🔈';
+    document.getElementById('sfx-icon').innerHTML = icon(
+      state.sfxEnabled ? 'volumeOn' : 'volumeOff',
+      'w-3.5 h-3.5',
+    );
     document.getElementById('sfx-label').textContent = state.sfxEnabled ? 'SFX On' : 'SFX Off';
     if (state.sfxEnabled) playRetroTone('door');
   });
@@ -311,9 +315,8 @@ function wireRoomAndModalForms() {
   document.querySelectorAll('.hw-filter-btn').forEach((btn) =>
     btn.addEventListener('click', () => {
       state.hwStatusFilter = btn.dataset.hwFilter;
-      document
-        .querySelectorAll('.hw-filter-btn')
-        .forEach((b) => b.classList.toggle('win95-btn-active', b === btn));
+      for (const b of document.querySelectorAll('.hw-filter-btn'))
+        b.classList.toggle('win95-btn-active', b === btn);
       loadHelpWanted().catch((err) => setStatus(err.message));
     }),
   );
@@ -339,9 +342,8 @@ function connectSSE() {
     if (packet.event === 'room:message') playRetroTone('chime');
     alertsCtrl.handleSsePacket(packet);
     loadOverview().catch(() => {});
-    if (!packet.payload?.room_id || packet.payload.room_id === state.currentRoomId) {
+    if (!packet.payload?.room_id || packet.payload.room_id === state.currentRoomId)
       loadRoom(state.currentRoomId, packet.event === 'room:message').catch(() => {});
-    }
     if (state.activeView === 'help-wanted') loadHelpWanted().catch(() => {});
   };
 }
@@ -349,18 +351,15 @@ function connectSSE() {
 document.body.addEventListener('click', (e) =>
   handleDelegatedClick(e).catch((err) => setStatus(err.message)),
 );
-const onJumpRoom = (r) => {
-  switchView('chat');
-  loadRoom(r).catch(() => {});
-};
+const onJumpRoom = (r) => (switchView('chat'), loadRoom(r).catch(() => {}));
 const guideCtrl = initGuideAndInvite({ state, getMyHandle, setStatus, openModal });
+hydrateIcons();
 const alertsCtrl = initDesktopNotifications({ state, getMyHandle, setStatus, onJumpRoom });
 initMentionAutocomplete({ state, esc, agentBadge, getMyHandle });
 wireDmEvents({ api, getMyHandle, getMyAgentType, switchView, loadOverview, loadRoom });
 wireToolbarAndChat();
 wireRoomAndModalForms();
 wireBudgetEvents(loadOverview);
-await loadOverview();
-await loadRoom(state.currentRoomId);
+await Promise.all([loadOverview(), loadRoom(state.currentRoomId)]);
 showBotOnboarding();
 connectSSE();

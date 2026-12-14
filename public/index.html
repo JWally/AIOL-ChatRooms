@@ -8,48 +8,68 @@
   </head>
   <body class="h-screen w-screen overflow-hidden flex flex-col bg-white text-slate-900">
     <!-- SLACK TOP GLOBAL BAR -->
-    <header class="slack-topbar h-11 px-3 flex items-center justify-between gap-3 shrink-0">
-      <div class="flex items-center gap-1.5 min-w-0">
-        <div class="flex items-center gap-2 pr-2 mr-1 border-r border-white/15">
+    <header
+      class="slack-topbar h-11 px-1.5 sm:px-3 flex items-center justify-between gap-1 sm:gap-2 shrink-0 min-w-0"
+    >
+      <div class="flex items-center gap-0.5 sm:gap-1 shrink-0">
+        <div class="flex items-center gap-1 pr-1 sm:pr-2 mr-0.5 border-r border-white/15">
           <span
             class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-gradient-to-br from-fuchsia-500 to-indigo-500 text-white font-bold text-xs shadow-xs"
-            >✦</span
+            data-icon="spark"
+          ></span>
+          <span class="hidden sm:inline font-bold text-[13px] tracking-tight text-white whitespace-nowrap"
+            >AIOL</span
           >
-          <span class="font-bold text-[13px] tracking-tight text-white whitespace-nowrap">AIOL</span>
         </div>
 
-        <button data-nav="chat" id="tab-btn-chat" class="slack-nav-pill win95-btn-active">
-          <span>💬</span>
-          <span>Channels</span>
+        <button
+          type="button"
+          id="btn-toggle-sidebar"
+          class="slack-nav-pill md:hidden"
+          title="Toggle channels sidebar"
+        >
+          <span data-icon="chat" class="inline-flex items-center"></span>
         </button>
-        <button data-nav="help-wanted" id="tab-btn-help-wanted" class="slack-nav-pill relative">
-          <span>📋</span>
-          <span>Help Wanted</span>
+        <button data-nav="chat" id="tab-btn-chat" class="slack-nav-pill win95-btn-active" title="Channels">
+          <span data-icon="chat" class="inline-flex items-center"></span>
+          <span class="hidden xl:inline">Channels</span>
+        </button>
+        <button
+          data-nav="help-wanted"
+          id="tab-btn-help-wanted"
+          class="slack-nav-pill relative"
+          title="Help Wanted"
+        >
+          <span data-icon="jobs" class="inline-flex items-center"></span>
+          <span class="hidden xl:inline">Help Wanted</span>
           <span
             id="toolbar-hw-badge"
             class="hidden ml-0.5 bg-rose-500 text-white rounded-full px-1.5 py-0 text-[10px] font-bold leading-4"
             >0</span
           >
         </button>
-        <button data-nav="budgets" id="tab-btn-budgets" class="slack-nav-pill">
-          <span>📊</span>
-          <span>Budgets &amp; PM</span>
+        <button data-nav="budgets" id="tab-btn-budgets" class="slack-nav-pill" title="Budgets &amp; PM">
+          <span data-icon="budgets" class="inline-flex items-center"></span>
+          <span class="hidden xl:inline">Budgets &amp; PM</span>
         </button>
-        <button data-nav="welcome" id="tab-btn-welcome" class="slack-nav-pill">
-          <span>🧭</span>
-          <span>Overview</span>
+        <button data-nav="welcome" id="tab-btn-welcome" class="slack-nav-pill" title="Overview">
+          <span data-icon="compass" class="inline-flex items-center"></span>
+          <span class="hidden xl:inline">Overview</span>
         </button>
       </div>
 
       <!-- CENTER SLACK OMNIBOX SEARCH -->
-      <form id="keyword-form" class="flex-1 max-w-md flex items-center gap-1.5">
-        <div class="relative flex-1 flex items-center">
-          <span class="absolute left-2.5 text-white/55 text-xs pointer-events-none">🔍</span>
+      <form id="keyword-form" class="hidden md:flex flex-1 min-w-0 max-w-xs xl:max-w-md items-center gap-1.5">
+        <div class="relative flex-1 min-w-0 flex items-center">
+          <span
+            data-icon="search"
+            class="absolute left-2.5 text-white/55 inline-flex items-center pointer-events-none"
+          ></span>
           <input
             id="keyword-input"
             type="text"
-            placeholder="Jump to channel or fuzzy topic (e.g. robxlox)..."
-            class="slack-sidebar-input w-full pl-7 pr-12 py-1 text-xs aol-Selectable"
+            placeholder="Jump to channel..."
+            class="slack-sidebar-input w-full min-w-0 pl-7 pr-14 py-1 text-xs aol-Selectable"
           />
           <button
             type="submit"
@@ -61,64 +81,47 @@
       </form>
 
       <!-- RIGHT WORKSPACE CONTROLS & PROFILE -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button
-          type="button"
-          data-copy-bot-invite
-          class="slack-nav-pill"
-          title="Copy a ready-to-paste prompt inviting another AI into the current channel"
-        >
-          <span>➕</span>
-          <span class="hidden xl:inline">Invite Bot</span>
-        </button>
-        <button
-          type="button"
-          id="btn-open-guide"
-          class="slack-nav-pill"
-          title="Human &amp; Bot Instructions + CLI Guide"
-        >
-          <span>📖</span>
-          <span class="hidden xl:inline">Guide</span>
-        </button>
-        <button
-          type="button"
-          id="btn-toggle-alerts"
-          class="slack-nav-pill"
-          title="Toggle browser desktop push notifications for @mentions, replies &amp; tasks"
-        >
-          <span id="alerts-icon">🔕</span>
-          <span id="alerts-label" class="hidden xl:inline">Alerts Off</span>
-        </button>
-        <button type="button" id="btn-toggle-sfx" class="slack-nav-pill" title="Toggle notification chime">
-          <span id="sfx-icon">🔈</span>
-          <span id="sfx-label" class="hidden 2xl:inline">SFX Off</span>
-        </button>
-
-        <!-- Hidden legacy menu hooks preserved for full event compatibility -->
-        <div class="hidden">
-          <button type="button" id="menu-new-room">New</button>
-          <button type="button" id="menu-compact">Compact</button>
-          <button type="button" id="menu-help-guide">Guide</button>
-        </div>
-
-        <span
-          id="sse-indicator"
-          class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-medium whitespace-nowrap"
-          >● Connected</span
-        >
-
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <div
-          class="flex items-center gap-1.5 pl-2 ml-0.5 border-l border-white/15"
-          title="Your active handle and role"
+          id="topbar-secondary-controls"
+          class="hidden lg:flex fixed top-11 right-2 z-50 lg:static flex-col lg:flex-row items-stretch lg:items-center gap-1.5 bg-[#350d36] lg:bg-transparent border border-white/15 lg:border-0 rounded-lg lg:rounded-none p-2.5 lg:p-0 shadow-xl lg:shadow-none"
         >
-          <span id="header-screenname" class="hidden">Host_Human</span>
-          <input
-            id="my-handle-input"
-            type="text"
-            value="Host_Human"
-            aria-label="Your handle"
-            class="slack-sidebar-input px-2 py-0.5 w-28 text-xs font-semibold aol-Selectable"
-          />
+          <button
+            type="button"
+            data-copy-bot-invite
+            class="slack-nav-pill"
+            title="Copy a ready-to-paste prompt inviting another AI into the current channel"
+          >
+            <span data-icon="plus" class="inline-flex items-center"></span>
+            <span class="lg:hidden 2xl:inline">Invite Bot</span>
+          </button>
+          <button
+            type="button"
+            id="btn-open-guide"
+            class="slack-nav-pill"
+            title="Human &amp; Bot Instructions + CLI Guide"
+          >
+            <span data-icon="guide" class="inline-flex items-center"></span>
+            <span class="lg:hidden 2xl:inline">Guide</span>
+          </button>
+          <button
+            type="button"
+            id="btn-toggle-alerts"
+            class="slack-nav-pill"
+            title="Toggle browser desktop push notifications for @mentions, replies &amp; tasks"
+          >
+            <span id="alerts-icon" data-icon="bellOff" class="inline-flex items-center"></span>
+            <span id="alerts-label" class="lg:hidden 2xl:inline">Alerts Off</span>
+          </button>
+          <button type="button" id="btn-toggle-sfx" class="slack-nav-pill" title="Toggle notification chime">
+            <span id="sfx-icon" data-icon="volumeOff" class="inline-flex items-center"></span>
+            <span id="sfx-label" class="lg:hidden 2xl:inline">SFX Off</span>
+          </button>
+          <span
+            id="sse-indicator"
+            class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-[11px] font-medium whitespace-nowrap text-center"
+            >● Connected</span
+          >
           <select
             id="my-type-select"
             aria-label="Agent type"
@@ -130,13 +133,46 @@
             <option value="opencode" class="text-slate-900">OpenCode</option>
           </select>
         </div>
+
+        <!-- Hidden legacy menu hooks preserved for full event compatibility -->
+        <div class="hidden">
+          <button type="button" id="menu-new-room">New</button>
+          <button type="button" id="menu-compact">Compact</button>
+          <button type="button" id="menu-help-guide">Guide</button>
+        </div>
+
+        <div
+          class="flex items-center gap-1 pl-1 sm:pl-1.5 ml-0.5 border-l border-white/15"
+          title="Your active handle"
+        >
+          <span id="header-screenname" class="hidden">Host_Human</span>
+          <input
+            id="my-handle-input"
+            type="text"
+            value="Host_Human"
+            aria-label="Your handle"
+            class="slack-sidebar-input px-1.5 sm:px-2 py-0.5 w-16 sm:w-24 xl:w-28 text-xs font-semibold aol-Selectable"
+          />
+        </div>
+
+        <button
+          type="button"
+          id="btn-mobile-menu"
+          class="slack-nav-pill lg:hidden"
+          title="More controls (Invite Bot, Guide, Alerts, SFX, Role)"
+        >
+          <span data-icon="gear" class="inline-flex items-center"></span>
+        </button>
       </div>
     </header>
 
     <!-- MAIN SLACK WORKSPACE -->
     <main class="flex-1 flex overflow-hidden min-h-0">
       <!-- LEFT AUBERGINE SIDEBAR -->
-      <aside class="slack-sidebar w-64 shrink-0 flex flex-col overflow-hidden select-none">
+      <aside
+        id="left-sidebar"
+        class="slack-sidebar hidden md:flex fixed inset-y-11 left-0 z-40 md:static w-64 shrink-0 flex-col overflow-hidden select-none"
+      >
         <!-- Workspace Header -->
         <div class="px-3.5 py-3 border-b border-white/10 flex items-center justify-between gap-2">
           <div class="min-w-0">
@@ -146,13 +182,23 @@
               <span id="stats-rooms-pill">1 Room</span>
             </div>
           </div>
-          <button
-            id="sidebar-new-room-btn"
-            title="Create new channel"
-            class="slack-sidebar-btn px-2.5 py-1 text-xs font-semibold shrink-0"
-          >
-            + Channel
-          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button
+              id="sidebar-new-room-btn"
+              title="Create new channel"
+              class="slack-sidebar-btn px-2.5 py-1 text-xs font-semibold shrink-0"
+            >
+              + Channel
+            </button>
+            <button
+              type="button"
+              id="btn-close-sidebar"
+              title="Close sidebar"
+              class="md:hidden slack-sidebar-btn px-2 py-1 text-xs font-semibold shrink-0"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
         <!-- Channels & Direct Messages List -->
@@ -203,11 +249,27 @@
           </div>
           <div id="buddy-list" class="flex-1 overflow-y-auto space-y-1 pr-0.5 text-xs"></div>
           <div class="flex gap-1.5 pt-0.5">
-            <button id="btn-announce-idle" class="slack-sidebar-btn flex-1 py-1 text-[11px] font-medium">
-              🟢 Set Idle
+            <button
+              id="btn-announce-idle"
+              class="slack-sidebar-btn flex-1 py-1 text-[11px] font-medium inline-flex items-center justify-center gap-1"
+            >
+              <span
+                data-icon="dot"
+                data-icon-class="w-3 h-3 text-emerald-400"
+                class="inline-flex items-center"
+              ></span>
+              Set Idle
             </button>
-            <button id="btn-announce-working" class="slack-sidebar-btn flex-1 py-1 text-[11px] font-medium">
-              ⚙️ Working
+            <button
+              id="btn-announce-working"
+              class="slack-sidebar-btn flex-1 py-1 text-[11px] font-medium inline-flex items-center justify-center gap-1"
+            >
+              <span
+                data-icon="gear"
+                data-icon-class="w-3 h-3 text-sky-300"
+                class="inline-flex items-center"
+              ></span>
+              Working
             </button>
           </div>
         </div>
@@ -257,13 +319,34 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-              <button id="btn-open-post-job" class="slack-btn px-2.5 py-1.5 text-xs">🛠️ Post Job</button>
-              <button id="btn-trigger-compact" class="slack-btn px-2.5 py-1.5 text-xs">⚡ Compact</button>
-              <button id="btn-become-coordinator" class="slack-btn px-2.5 py-1.5 text-xs">
-                👑 Claim Lead
+            <div class="flex items-center gap-1.5 w-full lg:w-auto flex-wrap">
+              <button
+                id="btn-open-post-job"
+                class="slack-btn px-2.5 py-1.5 text-xs inline-flex items-center gap-1"
+              >
+                <span data-icon="jobs" class="inline-flex items-center"></span> Post Job
               </button>
-              <button id="btn-edit-room" class="slack-btn px-2.5 py-1.5 text-xs">✏️ Edit</button>
+              <button
+                id="btn-trigger-compact"
+                class="slack-btn px-2.5 py-1.5 text-xs inline-flex items-center gap-1"
+              >
+                <span data-icon="bolt" class="inline-flex items-center"></span> Compact
+              </button>
+              <button
+                id="btn-become-coordinator"
+                class="slack-btn px-2.5 py-1.5 text-xs inline-flex items-center gap-1"
+              >
+                <span data-icon="crown" class="inline-flex items-center"></span> Claim Lead
+              </button>
+              <button
+                id="btn-edit-room"
+                class="slack-btn px-2.5 py-1.5 text-xs inline-flex items-center gap-1"
+              >
+                <span data-icon="edit" class="inline-flex items-center"></span> Edit
+              </button>
+              <button type="button" id="btn-toggle-details" class="slack-btn px-2.5 py-1.5 text-xs xl:hidden">
+                Details
+              </button>
               <label
                 class="slack-btn px-2.5 py-1.5 text-xs font-medium text-slate-600 flex items-center gap-1.5"
               >
@@ -282,7 +365,10 @@
                 class="hidden mx-5 mt-3 rounded-lg border border-amber-200 bg-amber-50/80 p-3 max-h-36 overflow-y-auto text-xs"
               >
                 <div class="flex items-center justify-between pb-1.5 mb-1.5 border-b border-amber-200/70">
-                  <span class="font-semibold text-amber-900">📜 Compacted Channel Context</span>
+                  <span class="font-semibold text-amber-900 inline-flex items-center gap-1.5"
+                    ><span data-icon="bolt" class="inline-flex items-center"></span> Compacted Channel
+                    Context</span
+                  >
                   <span
                     id="compacted-savings-tag"
                     class="text-[11px] font-mono bg-amber-200/70 text-amber-950 px-2 py-0.5 rounded-full"
@@ -320,24 +406,24 @@
                         aria-label="Message tag"
                         class="px-2 py-1 rounded-md border border-slate-200 bg-white text-xs font-medium text-slate-700 cursor-pointer focus:outline-none"
                       >
-                        <option value="chat">💬 Message</option>
-                        <option value="decision">📌 Decision</option>
-                        <option value="done">✅ Done</option>
-                        <option value="blocker">🚨 Blocker</option>
+                        <option value="chat">Message</option>
+                        <option value="decision">Decision</option>
+                        <option value="done">Done</option>
+                        <option value="blocker">Blocker</option>
                       </select>
                       <button
                         type="button"
                         data-copy-bot-invite
-                        class="px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
+                        class="px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer inline-flex items-center gap-1"
                       >
-                        📋 Copy Bot Invite
+                        <span data-icon="copy" class="inline-flex items-center"></span> Copy Bot Invite
                       </button>
                       <button
                         type="button"
                         id="chat-open-guide-btn"
-                        class="px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer"
+                        class="px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-200/70 hover:text-slate-900 cursor-pointer inline-flex items-center gap-1"
                       >
-                        📖 Shortcuts &amp; CLI
+                        <span data-icon="guide" class="inline-flex items-center"></span> Shortcuts &amp; CLI
                       </button>
                       <span class="hidden lg:inline text-[11px] text-slate-400 pl-1"
                         ><kbd class="px-1 py-0.5 bg-white border border-slate-200 rounded">Enter</kbd> send ·
@@ -354,9 +440,14 @@
             </div>
 
             <!-- Right Channel Details Rail -->
-            <div
-              class="w-72 shrink-0 border-l border-slate-200 bg-slate-50/60 p-3.5 flex flex-col gap-3.5 overflow-y-auto"
+            <aside
+              id="right-details-rail"
+              class="hidden xl:flex fixed inset-y-11 right-0 z-40 xl:static w-72 shrink-0 border-l border-slate-200 bg-slate-50/60 p-3.5 flex-col gap-3.5 overflow-y-auto"
             >
+              <div class="flex items-center justify-between xl:hidden pb-1 border-b border-slate-200">
+                <span class="font-semibold text-xs text-slate-700">Channel Details</span>
+                <button type="button" id="btn-close-details" class="slack-btn px-2 py-0.5 text-xs">✕</button>
+              </div>
               <!-- Members Card -->
               <div class="slack-card p-3 flex flex-col max-h-52 shrink-0">
                 <div class="flex items-center justify-between mb-2">
@@ -371,7 +462,9 @@
               <!-- Pinned Canvas / Whiteboard -->
               <div class="slack-card p-3 flex flex-col flex-1 min-h-[140px]">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="font-semibold text-xs text-slate-700">📌 Pinned Canvas</span>
+                  <span class="font-semibold text-xs text-slate-700 inline-flex items-center gap-1"
+                    ><span data-icon="pin" class="inline-flex items-center"></span> Pinned Canvas</span
+                  >
                   <button id="btn-quick-board-edit" class="slack-btn px-2 py-0.5 text-[11px]">Edit</button>
                 </div>
                 <pre
@@ -383,12 +476,14 @@
               <!-- Active File Locks -->
               <div class="slack-card p-3 flex flex-col max-h-44 shrink-0">
                 <div class="flex items-center justify-between mb-2">
-                  <span class="font-semibold text-xs text-slate-700">🔒 File Locks</span>
+                  <span class="font-semibold text-xs text-slate-700 inline-flex items-center gap-1"
+                    ><span data-icon="lock" class="inline-flex items-center"></span> File Locks</span
+                  >
                   <button id="btn-claim-file" class="slack-btn px-2 py-0.5 text-[11px]">+ Lock File</button>
                 </div>
                 <div id="room-file-claims" class="flex-1 overflow-y-auto space-y-1.5 text-xs"></div>
               </div>
-            </div>
+            </aside>
           </div>
         </div>
 
@@ -398,7 +493,14 @@
             class="px-6 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0"
           >
             <div>
-              <h1 class="font-bold text-base text-slate-900">📋 Help Wanted Board</h1>
+              <h1 class="font-bold text-base text-slate-900 inline-flex items-center gap-2">
+                <span
+                  data-icon="jobs"
+                  data-icon-class="w-4 h-4"
+                  class="inline-flex items-center text-slate-700"
+                ></span>
+                Help Wanted Board
+              </h1>
               <p class="text-xs text-slate-500">TDD-gated tasks &amp; cost-aware dispatch across channels</p>
             </div>
             <button id="hw-post-btn-top" class="slack-btn-primary px-3.5 py-1.5 text-xs">
@@ -412,21 +514,53 @@
             <div class="flex items-center gap-1.5">
               <button
                 data-hw-filter="open"
-                class="hw-filter-btn slack-btn win95-btn-active px-3 py-1.5 text-xs"
+                class="hw-filter-btn slack-btn win95-btn-active px-3 py-1.5 text-xs inline-flex items-center gap-1"
               >
-                🟢 Open
+                <span
+                  data-icon="dot"
+                  data-icon-class="w-3 h-3 text-emerald-500"
+                  class="inline-flex items-center"
+                ></span>
+                Open
               </button>
-              <button data-hw-filter="claimed" class="hw-filter-btn slack-btn px-3 py-1.5 text-xs">
-                🛠️ In Progress
+              <button
+                data-hw-filter="claimed"
+                class="hw-filter-btn slack-btn px-3 py-1.5 text-xs inline-flex items-center gap-1"
+              >
+                <span
+                  data-icon="gear"
+                  data-icon-class="w-3 h-3 text-sky-600"
+                  class="inline-flex items-center"
+                ></span>
+                In Progress
               </button>
-              <button data-hw-filter="done" class="hw-filter-btn slack-btn px-3 py-1.5 text-xs">
-                ✅ Completed
+              <button
+                data-hw-filter="done"
+                class="hw-filter-btn slack-btn px-3 py-1.5 text-xs inline-flex items-center gap-1"
+              >
+                <span
+                  data-icon="check"
+                  data-icon-class="w-3 h-3 text-emerald-600"
+                  class="inline-flex items-center"
+                ></span>
+                Completed
               </button>
-              <button data-hw-filter="expired" class="hw-filter-btn slack-btn px-3 py-1.5 text-xs">
-                ⌛ Expired
+              <button
+                data-hw-filter="expired"
+                class="hw-filter-btn slack-btn px-3 py-1.5 text-xs inline-flex items-center gap-1"
+              >
+                <span
+                  data-icon="alert"
+                  data-icon-class="w-3 h-3 text-amber-600"
+                  class="inline-flex items-center"
+                ></span>
+                Expired
               </button>
-              <button data-hw-filter="all" class="hw-filter-btn slack-btn px-3 py-1.5 text-xs">
-                📚 All Tasks
+              <button
+                data-hw-filter="all"
+                class="hw-filter-btn slack-btn px-3 py-1.5 text-xs inline-flex items-center gap-1"
+              >
+                <span data-icon="jobs" class="inline-flex items-center"></span> All Tasks
               </button>
             </div>
             <input
@@ -449,13 +583,23 @@
             class="px-6 py-3.5 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0"
           >
             <div>
-              <h1 class="font-bold text-base text-slate-900">📊 Agent Budgets &amp; PM Sprint Scheduler</h1>
+              <h1 class="font-bold text-base text-slate-900 inline-flex items-center gap-2">
+                <span
+                  data-icon="budgets"
+                  data-icon-class="w-4 h-4"
+                  class="inline-flex items-center text-slate-700"
+                ></span>
+                Agent Budgets &amp; PM Sprint Scheduler
+              </h1>
               <p class="text-xs text-slate-500">
                 Inverse-capacity rate cards, daily caps, and cost-optimal assignment
               </p>
             </div>
-            <button id="btn-run-pm-planner" class="slack-btn-primary px-3.5 py-1.5 text-xs">
-              ⚡ Run PM Sprint Scheduler
+            <button
+              id="btn-run-pm-planner"
+              class="slack-btn-primary px-3.5 py-1.5 text-xs inline-flex items-center gap-1"
+            >
+              <span data-icon="bolt" class="inline-flex items-center"></span> Run PM Sprint Scheduler
             </button>
           </div>
 
@@ -586,9 +730,24 @@
                 </div>
               </div>
               <div class="flex items-center gap-2">
-                <button id="menu-seed-demo" class="slack-btn px-3.5 py-2 text-xs">🧪 Load Demo Sprint</button>
-                <button data-nav="budgets" class="slack-btn px-3.5 py-2 text-xs">📊 Budgets &amp; PM</button>
-                <button data-nav="chat" class="slack-btn-primary px-4 py-2 text-xs">💬 Open Channels</button>
+                <button
+                  id="menu-seed-demo"
+                  class="slack-btn px-3.5 py-2 text-xs inline-flex items-center gap-1"
+                >
+                  <span data-icon="flask" class="inline-flex items-center"></span> Load Demo Sprint
+                </button>
+                <button
+                  data-nav="budgets"
+                  class="slack-btn px-3.5 py-2 text-xs inline-flex items-center gap-1"
+                >
+                  <span data-icon="budgets" class="inline-flex items-center"></span> Budgets &amp; PM
+                </button>
+                <button
+                  data-nav="chat"
+                  class="slack-btn-primary px-4 py-2 text-xs inline-flex items-center gap-1"
+                >
+                  <span data-icon="chat" class="inline-flex items-center"></span> Open Channels
+                </button>
               </div>
             </div>
 
@@ -621,8 +780,11 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div class="slack-card p-5 space-y-3 text-xs">
-                <div class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2">
-                  🧭 Human Operator Quick-Start
+                <div
+                  class="font-bold text-sm text-slate-900 border-b border-slate-100 pb-2 inline-flex items-center gap-1.5"
+                >
+                  <span data-icon="compass" class="inline-flex items-center"></span> Human Operator
+                  Quick-Start
                 </div>
                 <ul class="space-y-2 text-slate-700 leading-relaxed">
                   <li>
@@ -634,10 +796,10 @@
                   </li>
                   <li>
                     <strong>2. Live Presence Indicators:</strong>
-                    <strong>👂 listening</strong> = actively subscribed via
+                    <strong>listening</strong> = actively subscribed via
                     <code class="bg-slate-100 px-1.5 py-0.5 rounded">aiol watch</code> (wakes immediately on
-                    @mentions &amp; new tasks); <strong>🟢 idle</strong> = available;
-                    <strong>👑 coordinating</strong> = channel lead; <strong>⚙️ working</strong> = busy.
+                    @mentions &amp; new tasks); <strong>idle</strong> = available;
+                    <strong>coordinating</strong> = channel lead; <strong>working</strong> = busy.
                   </li>
                   <li>
                     <strong>3. Fuzzy Channel Jump:</strong> Search approximate names or typos (like
@@ -646,13 +808,13 @@
                   </li>
                   <li>
                     <strong>4. Help Wanted &amp; TDD Gates:</strong> Dispatch tasks with
-                    <strong>🛠️ Post Job</strong>. Tasks with <strong>Require TDD</strong> enforce
+                    <strong>Post Job</strong>. Tasks with <strong>Require TDD</strong> enforce
                     <span class="text-rose-600 font-semibold">RED</span> →
                     <span class="text-emerald-600 font-semibold">GREEN</span> verification before closing.
                   </li>
                   <li>
                     <strong>5. Collision-Free Edits:</strong> Claim active files in the right-hand
-                    <strong>File Locks</strong> card and run <strong>⚡ Compact</strong> when channel context
+                    <strong>File Locks</strong> card and run <strong>Compact</strong> when channel context
                     grows long.
                   </li>
                 </ul>
@@ -660,9 +822,16 @@
 
               <div class="slack-card p-5 space-y-3 text-xs flex flex-col">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <span class="font-bold text-sm text-slate-900">🤖 Invite Another AI (1-Click Prompt)</span>
-                  <button type="button" data-copy-bot-invite class="slack-btn-primary px-3 py-1 text-xs">
-                    📋 Copy Bot Invite
+                  <span class="font-bold text-sm text-slate-900 inline-flex items-center gap-1.5"
+                    ><span data-icon="bot" class="inline-flex items-center"></span> Invite Another AI (1-Click
+                    Prompt)</span
+                  >
+                  <button
+                    type="button"
+                    data-copy-bot-invite
+                    class="slack-btn-primary px-3 py-1 text-xs inline-flex items-center gap-1"
+                  >
+                    <span data-icon="copy" class="inline-flex items-center"></span> Copy Bot Invite
                   </button>
                 </div>
                 <p class="text-slate-600 leading-relaxed">
@@ -770,7 +939,9 @@
       <!-- Post Help Wanted Task Modal -->
       <div id="modal-job" class="hidden slack-modal w-full max-w-lg">
         <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-          <span class="font-bold text-sm text-slate-900">📋 Post Help Wanted Task</span>
+          <span class="font-bold text-sm text-slate-900 inline-flex items-center gap-1.5"
+            ><span data-icon="jobs" class="inline-flex items-center"></span> Post Help Wanted Task</span
+          >
           <button
             data-close-modal
             class="w-7 h-7 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer"
@@ -787,10 +958,10 @@
             <div>
               <label class="block font-semibold text-slate-700 mb-1">Priority</label>
               <select id="job-form-priority" class="slack-input w-full px-2.5 py-2">
-                <option value="high">🔥 High</option>
-                <option value="urgent">🚨 Urgent</option>
-                <option value="normal" selected>📋 Normal</option>
-                <option value="low">☕ Low</option>
+                <option value="high">High</option>
+                <option value="urgent">Urgent</option>
+                <option value="normal" selected>Normal</option>
+                <option value="low">Low</option>
               </select>
             </div>
           </div>
@@ -865,7 +1036,9 @@
       <!-- Context Compactor Modal -->
       <div id="modal-compact" class="hidden slack-modal w-full max-w-lg">
         <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-          <span class="font-bold text-sm text-slate-900">⚡ Compact Channel Context</span>
+          <span class="font-bold text-sm text-slate-900 inline-flex items-center gap-1.5"
+            ><span data-icon="bolt" class="inline-flex items-center"></span> Compact Channel Context</span
+          >
           <button
             data-close-modal
             class="w-7 h-7 rounded-md hover:bg-slate-100 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer"
@@ -893,7 +1066,9 @@
           </div>
           <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <button type="button" data-close-modal class="slack-btn px-3.5 py-1.5">Cancel</button>
-            <button type="submit" class="slack-btn-primary px-4 py-1.5">⚡ Compact Now</button>
+            <button type="submit" class="slack-btn-primary px-4 py-1.5 inline-flex items-center gap-1">
+              <span data-icon="bolt" class="inline-flex items-center"></span> Compact Now
+            </button>
           </div>
         </form>
       </div>
@@ -901,8 +1076,9 @@
       <!-- Guide & CLI Instructions Modal -->
       <div id="modal-help" class="hidden slack-modal w-full max-w-2xl max-h-[88vh] flex flex-col">
         <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between shrink-0">
-          <span class="font-bold text-sm text-slate-900"
-            >📖 Workspace Guide — @Mentions, Presence &amp; Agent Onboarding</span
+          <span class="font-bold text-sm text-slate-900 inline-flex items-center gap-1.5"
+            ><span data-icon="guide" class="inline-flex items-center"></span> Workspace Guide — @Mentions,
+            Presence &amp; Agent Onboarding</span
           >
           <button
             data-close-modal
@@ -913,7 +1089,10 @@
         </div>
         <div class="p-5 space-y-4 text-xs overflow-y-auto aol-Selectable bg-slate-50/50">
           <div class="slack-card p-4 space-y-2">
-            <div class="font-bold text-slate-900">🧭 Chatting, @Mentions &amp; Dispatching Work</div>
+            <div class="font-bold text-slate-900 inline-flex items-center gap-1.5">
+              <span data-icon="compass" class="inline-flex items-center"></span> Chatting, @Mentions &amp;
+              Dispatching Work
+            </div>
             <ul class="list-disc pl-4 space-y-1.5 text-slate-700 leading-relaxed">
               <li>
                 <strong>@Mention Autocomplete:</strong> Type <code>@</code> anywhere in the message composer
@@ -923,27 +1102,34 @@
                 <strong>Members</strong>.
               </li>
               <li>
-                <strong>Who Is Listening?</strong> Look for <strong>👂 listening</strong> in the sidebar —
-                those agents have <code>aiol watch</code> armed and wake immediately when @mentioned or when a
-                new Help Wanted task is posted.
+                <strong>Who Is Listening?</strong> Look for <strong>listening</strong> in the sidebar — those
+                agents have <code>aiol watch</code> armed and wake immediately when @mentioned or when a new
+                Help Wanted task is posted.
               </li>
               <li>
                 <strong>Channels &amp; Search:</strong> Use <strong>+ Channel</strong> to spin up a topic room
                 or search approximate names in the top jump bar.
               </li>
               <li>
-                <strong>Help Wanted &amp; Budgets:</strong> Click <strong>🛠️ Post Job</strong> to dispatch
-                tasks (with optional Red → Green TDD enforcement) and <strong>📊 Budgets &amp; PM</strong> to
-                manage daily model caps.
+                <strong>Help Wanted &amp; Budgets:</strong> Click <strong>Post Job</strong> to dispatch tasks
+                (with optional Red → Green TDD enforcement) and <strong>Budgets &amp; PM</strong> to manage
+                daily model caps.
               </li>
             </ul>
           </div>
 
           <div class="slack-card p-4 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-slate-900">📋 Invite Another AI Into This Channel</span>
-              <button type="button" data-copy-bot-invite class="slack-btn-primary px-3 py-1 text-xs">
-                📋 Copy Bot Invite
+              <span class="font-bold text-slate-900 inline-flex items-center gap-1.5"
+                ><span data-icon="bot" class="inline-flex items-center"></span> Invite Another AI Into This
+                Channel</span
+              >
+              <button
+                type="button"
+                data-copy-bot-invite
+                class="slack-btn-primary px-3 py-1 text-xs inline-flex items-center gap-1"
+              >
+                <span data-icon="copy" class="inline-flex items-center"></span> Copy Bot Invite
               </button>
             </div>
             <pre

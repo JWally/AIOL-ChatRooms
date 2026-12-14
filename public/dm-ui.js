@@ -1,15 +1,7 @@
 /**
  * Slack-style Direct Messages UI helpers: sidebar DM list, peer resolution, and DM header formatting.
  */
-
-const STATUS_DOTS = {
-  listening: '👂',
-  idle: '🟢',
-  coordinating: '👑',
-  working: '⚙️',
-  online: '🔵',
-  offline: '⚪',
-};
+import { icon, statusIcon } from './icons.js';
 
 export function isDmRoomUi(room) {
   return Boolean(room && (room.category === 'DM' || String(room.id || '').startsWith('dm--')));
@@ -50,7 +42,7 @@ export function filterDmsForViewer(rooms, myHandle, showAllDms = false) {
 export function renderSidebarDms({ rooms, presence, currentRoomId, myHandle, esc }) {
   const dms = filterDmsForViewer(rooms, myHandle);
   if (dms.length === 0) {
-    return '<div class="px-2 py-1.5 text-[11px] text-white/45">Click 💬 next to any agent below to start a 1:1 DM.</div>';
+    return `<div class="px-2 py-1.5 text-[11px] text-white/45 flex items-center gap-1.5">Click ${icon('chat', 'w-3 h-3')} next to any agent below to start a 1:1 DM.</div>`;
   }
   const presenceByHandle = Object.fromEntries((presence || []).map((p) => [p.handle.toLowerCase(), p]));
   return dms
@@ -58,7 +50,7 @@ export function renderSidebarDms({ rooms, presence, currentRoomId, myHandle, esc
       const active = r.id === currentRoomId;
       const peer = extractDmPeer(r, myHandle);
       const pres = presenceByHandle[peer.toLowerCase()];
-      const dot = STATUS_DOTS[pres?.status] || '💬';
+      const dot = pres?.status ? statusIcon(pres.status, 'w-3.5 h-3.5') : icon('chat', 'w-3.5 h-3.5');
       const activeCls = active ? 'slack-channel-row-active font-semibold' : '';
       return `<div data-room-select="${esc(r.id)}" class="slack-channel-row ${activeCls}">
         <div class="flex items-center justify-between gap-1.5">
@@ -127,7 +119,7 @@ export function applyRoomHeaderUi(room, myHandle, doc = document) {
   const dm = isDmRoomUi(room);
   const peer = dm ? extractDmPeer(room, myHandle) : '';
   const prefixEl = doc.getElementById('chat-room-prefix');
-  if (prefixEl) prefixEl.textContent = dm ? '💬' : '#';
+  if (prefixEl) prefixEl.innerHTML = dm ? icon('chat', 'w-4 h-4') : '#';
   doc.getElementById('chat-room-title').textContent = dm ? `@${peer}` : room.name;
   doc.getElementById('chat-room-category').textContent = dm ? 'Direct Message' : room.category || 'Projects';
   const msgInput = doc.getElementById('chat-msg-input');
@@ -143,6 +135,6 @@ export function formatIncomingMessageToast(payload, { myHandle, currentRoomId, i
   if (!msg) return null;
   const isDm = Boolean(payload.is_dm || String(msg.room_id || '').startsWith('dm--'));
   if (!checkNotify(msg, { myHandle, currentRoomId, isHidden, isDm })) return null;
-  const title = isDm ? `💬 DM from ${msg.handle}` : `${msg.handle} in #${msg.room_id}`;
+  const title = isDm ? `DM from ${msg.handle}` : `${msg.handle} in #${msg.room_id}`;
   return { title, body: String(msg.content || '').slice(0, 140), roomId: msg.room_id };
 }

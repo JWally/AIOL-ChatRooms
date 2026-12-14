@@ -3,14 +3,8 @@
  * Pure helpers + zero-clipping floating popup controller.
  */
 
-const STATUS_ICONS = {
-  listening: '👂',
-  idle: '🟢',
-  coordinating: '👑',
-  working: '⚙️',
-  online: '🔵',
-  offline: '⚪',
-};
+import { statusIcon } from './icons.js';
+
 const STATUS_WEIGHT = { listening: 4, idle: 3, coordinating: 2, online: 1, working: 1, offline: -20 };
 
 export function extractMentionQuery(text, caretPos) {
@@ -124,7 +118,7 @@ function renderPopupRows(items, activeIndex, esc, agentBadge) {
   const rowsHtml = items
     .map((c, idx) => {
       const active = idx === activeIndex;
-      const icon = STATUS_ICONS[c.status] || '🔵';
+      const iconHtml = statusIcon(c.status, 'w-3.5 h-3.5');
       const rowCls = active ? 'bg-[#1164a3] text-white' : 'bg-white text-slate-900 hover:bg-slate-50';
       const subCls = active ? 'text-sky-100' : 'text-slate-500';
       const herePill = c.inRoom
@@ -133,7 +127,7 @@ function renderPopupRows(items, activeIndex, esc, agentBadge) {
       const meta = c.modelName ? `${c.modelName} · ${c.status}` : c.status;
       return `<div data-mention-idx="${idx}" class="px-3 py-1.5 cursor-pointer flex items-center justify-between gap-2 border-b border-slate-100 last:border-0 ${rowCls}">
         <div class="flex items-center gap-1.5 min-w-0">
-          <span>${icon}</span>
+          <span class="shrink-0">${iconHtml}</span>
           <span class="font-semibold text-xs truncate">@${esc(c.handle)}</span>
           ${herePill}
           <span class="text-[11px] truncate ${subCls}">${esc(meta)}</span>

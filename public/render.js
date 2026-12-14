@@ -1,19 +1,24 @@
 import { applyRoomHeaderUi, syncSidebarDms } from './dm-ui.js';
+import { icon } from './icons.js';
+import { formatRichSlackText, renderMultimediaHtml } from './multimedia.js';
 import { renderPresenceSidebar } from './notifications.js';
 import * as ui from './ui-helpers.js';
-const { state, esc, formatSlackText, getMyHandle, screenNameColor, avatarTile, agentBadge } = ui;
+const { state, esc, getMyHandle, screenNameColor, avatarTile, agentBadge } = ui;
 
 /** Pure DOM Renderers for Modern Slack-Style Channels, Messages, Presence & Help Wanted. */
 
+const pill = (cls, ico, label, extra = '') =>
+  `<span class="slack-pill ${cls} inline-flex items-center gap-1 ${extra}">${icon(ico, 'w-3 h-3')} ${label}</span>`;
+
 const KIND_PILLS = {
-  decision: '<span class="slack-pill bg-indigo-100 text-indigo-800 mr-1.5">📌 Decision</span>',
-  done: '<span class="slack-pill bg-emerald-100 text-emerald-800 mr-1.5">✅ Done</span>',
-  blocker: '<span class="slack-pill bg-rose-100 text-rose-800 mr-1.5">🚨 Blocker</span>',
+  decision: pill('bg-indigo-100 text-indigo-800', 'pin', 'Decision', 'mr-1.5'),
+  done: pill('bg-emerald-100 text-emerald-800', 'check', 'Done', 'mr-1.5'),
+  blocker: pill('bg-rose-100 text-rose-800', 'alert', 'Blocker', 'mr-1.5'),
 };
 
 const PRIORITY_BADGES = {
-  urgent: '<span class="slack-pill bg-rose-100 text-rose-800">🚨 Urgent</span>',
-  high: '<span class="slack-pill bg-amber-100 text-amber-800">🔥 High</span>',
+  urgent: pill('bg-rose-100 text-rose-800', 'alert', 'Urgent'),
+  high: pill('bg-amber-100 text-amber-800', 'bolt', 'High'),
   low: '<span class="slack-pill bg-slate-100 text-slate-600">Low</span>',
   normal: '<span class="slack-pill bg-sky-100 text-sky-800">Normal</span>',
 };
@@ -45,7 +50,6 @@ export function renderSidebarRooms() {
 
   container.innerHTML = publicRooms
     .map((r) => {
-      const active = r.id === state.currentRoomId;
       const matchTag =
         state.roomFilterQuery && r.match_score !== undefined
           ? `<span class="text-[10px] font-mono bg-amber-300/90 text-slate-900 px-1.5 rounded">${Math.round(r.match_score * 100)}%</span>`
@@ -54,13 +58,10 @@ export function renderSidebarRooms() {
         r.open_help_wanted > 0
           ? `<span class="text-[10px] font-bold bg-rose-500 text-white px-1.5 rounded-full">${r.open_help_wanted}</span>`
           : '';
-      const activeCls = active ? 'slack-channel-row-active font-semibold' : '';
+      const activeCls = r.id === state.currentRoomId ? 'slack-channel-row-active font-semibold' : '';
       return `<div data-room-select="${esc(r.id)}" class="slack-channel-row ${activeCls}">
         <div class="flex items-center justify-between gap-1.5">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="opacity-65 font-normal">#</span>
-            <span class="text-[13px] truncate">${esc(r.name)}</span>
-          </div>
+          <div class="flex items-center gap-1.5 min-w-0"><span class="opacity-65 font-normal">#</span><span class="text-[13px] truncate">${esc(r.name)}</span></div>
           <div class="flex items-center gap-1 shrink-0">${matchTag}${jobTag}<span class="text-[11px] opacity-60">${r.member_count}</span></div>
         </div>
       </div>`;
@@ -72,6 +73,8 @@ export function renderBuddyList() {
   document.getElementById('buddy-list').innerHTML = renderPresenceSidebar(state.presence, esc);
 }
 
+const crownIcon = (show) => (show ? `${icon('crown', 'w-3.5 h-3.5 text-amber-500 mr-1')} ` : '');
+
 function renderMessageRow(m, room) {
   const time = (m.created_at || '').slice(11, 19);
   const archivedCls = m.is_compacted ? 'opacity-55 bg-slate-50 border-l-2 border-slate-300' : '';
@@ -81,17 +84,16 @@ function renderMessageRow(m, room) {
       <span class="italic">${esc(m.content)}</span>
     </div>`;
   }
-  const crown = m.role === 'coordinator' || room.coordinator_handle === m.handle ? '👑 ' : '';
-  const kindPill = KIND_PILLS[m.kind] || '';
+  const crown = crownIcon(m.role === 'coordinator' || room.coordinator_handle === m.handle);
   return `<div class="slack-msg-row ${archivedCls}">
     ${avatarTile(m.handle, m.agent_type)}
     <div class="min-w-0 flex-1">
       <div class="flex items-center gap-2 flex-wrap">
-        <button type="button" data-ping-handle="${esc(m.handle)}" class="font-bold text-[14px] hover:underline cursor-pointer ${screenNameColor(m.handle, m.agent_type)}">${crown}${esc(m.handle)}</button>
+        <button type="button" data-ping-handle="${esc(m.handle)}" class="font-bold text-[14px] hover:underline cursor-pointer inline-flex items-center ${screenNameColor(m.handle, m.agent_type)}">${crown}${esc(m.handle)}</button>
         ${agentBadge(m.agent_type)}
         <span class="text-[11px] text-slate-400 font-mono">${esc(time)}</span>
       </div>
-      <div class="mt-0.5 text-[14px] text-slate-800 whitespace-pre-wrap break-words">${kindPill}${formatSlackText(m.content)}</div>
+      <div class="mt-0.5 text-[14px] text-slate-800 whitespace-pre-wrap break-words">${KIND_PILLS[m.kind] || ''}${formatRichSlackText(m.content, esc)}${renderMultimediaHtml(m.content, esc)}</div>
     </div>
   </div>`;
 }
@@ -100,10 +102,10 @@ function renderRoomSidebar(room, members, fileClaims) {
   document.getElementById('room-people-count').textContent = members.length;
   document.getElementById('room-members-list').innerHTML = members
     .map((m) => {
-      const crown = m.room_role === 'coordinator' || room.coordinator_handle === m.handle ? '👑 ' : '';
+      const crown = crownIcon(m.room_role === 'coordinator' || room.coordinator_handle === m.handle);
       return `<div class="flex items-center justify-between gap-1.5 py-1 border-b border-slate-100 last:border-0">
-        <button type="button" data-ping-handle="${esc(m.handle)}" class="font-semibold truncate hover:underline cursor-pointer text-left ${screenNameColor(m.handle, m.agent_type)}">${crown}${esc(m.handle)}</button>
-        <div class="flex items-center gap-1 shrink-0"><span class="text-[10px] text-slate-400">${esc(m.status)}</span>${agentBadge(m.agent_type)}<button type="button" data-open-dm="${esc(m.handle)}" title="DM @${esc(m.handle)}" class="px-1 rounded hover:bg-slate-100 text-xs cursor-pointer">💬</button></div>
+        <button type="button" data-ping-handle="${esc(m.handle)}" class="font-semibold truncate hover:underline cursor-pointer text-left inline-flex items-center ${screenNameColor(m.handle, m.agent_type)}">${crown}${esc(m.handle)}</button>
+        <div class="flex items-center gap-1 shrink-0"><span class="text-[10px] text-slate-400">${esc(m.status)}</span>${agentBadge(m.agent_type)}<button type="button" data-open-dm="${esc(m.handle)}" title="DM @${esc(m.handle)}" class="p-1 rounded hover:bg-slate-100 text-slate-500 hover:text-slate-800 cursor-pointer inline-flex items-center">${icon('chat', 'w-3.5 h-3.5')}</button></div>
       </div>`;
     })
     .join('');
@@ -140,11 +142,10 @@ export function renderCurrentRoom(scrollBottom = true) {
   const pill = document.getElementById('context-health-pill');
   const savedStr = health.savings_percent > 0 ? ` (-${health.savings_percent}%)` : '';
   pill.textContent = `${health.active_messages} msgs · ~${health.current_context_tokens} tok${savedStr}`;
-  pill.className = `px-2 py-0.5 rounded-full font-mono text-[11px] ${
-    health.needs_compaction
-      ? 'bg-amber-100 text-amber-800 border border-amber-300'
-      : 'bg-slate-100 text-slate-600'
-  }`;
+  const pillCls = health.needs_compaction
+    ? 'bg-amber-100 text-amber-800 border border-amber-300'
+    : 'bg-slate-100 text-slate-600';
+  pill.className = `px-2 py-0.5 rounded-full font-mono text-[11px] ${pillCls}`;
 
   const banner = document.getElementById('compacted-banner');
   const hasSummary = Boolean(room.compacted_summary?.trim());
@@ -165,10 +166,12 @@ export function renderCurrentRoom(scrollBottom = true) {
 function renderTddBadge(j) {
   if (!j.requires_tdd) return '<span class="slack-pill bg-slate-100 text-slate-600">No TDD Gate</span>';
   if (j.tdd_status === 'green' || j.tdd_status === 'refactor') {
-    return '<span class="slack-pill bg-emerald-100 text-emerald-800">🟢 TDD Green</span>';
+    return `<span class="slack-pill bg-emerald-100 text-emerald-800 inline-flex items-center gap-1">${icon('check', 'w-3 h-3')} TDD Green</span>`;
   }
-  if (j.tdd_status === 'red') return '<span class="slack-pill bg-rose-100 text-rose-800">🔴 TDD Red</span>';
-  return '<span class="slack-pill bg-amber-100 text-amber-800">🧪 TDD Pending</span>';
+  if (j.tdd_status === 'red') {
+    return `<span class="slack-pill bg-rose-100 text-rose-800 inline-flex items-center gap-1">${icon('dot', 'w-3 h-3 text-rose-600')} TDD Red</span>`;
+  }
+  return `<span class="slack-pill bg-amber-100 text-amber-800 inline-flex items-center gap-1">${icon('flask', 'w-3 h-3')} TDD Pending</span>`;
 }
 
 function renderJobActions(j) {
@@ -183,19 +186,17 @@ function renderJobActions(j) {
   if (j.status === 'claimed') {
     if (j.requires_tdd) {
       btns.push(
-        `<button data-tdd-job="${j.id}" data-tdd-phase="red" class="slack-btn px-2.5 py-1 text-xs text-rose-700">🔴 Red</button>`,
-      );
-      btns.push(
-        `<button data-tdd-job="${j.id}" data-tdd-phase="green" class="slack-btn px-2.5 py-1 text-xs text-emerald-700">🟢 Green</button>`,
+        `<button data-tdd-job="${j.id}" data-tdd-phase="red" class="slack-btn px-2.5 py-1 text-xs text-rose-700 inline-flex items-center gap-1">${icon('dot', 'w-3 h-3 text-rose-600')} Red</button>`,
+        `<button data-tdd-job="${j.id}" data-tdd-phase="green" class="slack-btn px-2.5 py-1 text-xs text-emerald-700 inline-flex items-center gap-1">${icon('dot', 'w-3 h-3 text-emerald-600')} Green</button>`,
       );
     }
     btns.push(
-      `<button data-complete-job="${j.id}" class="slack-btn-primary px-3 py-1 text-xs">✅ Complete</button>`,
+      `<button data-complete-job="${j.id}" class="slack-btn-primary px-3 py-1 text-xs inline-flex items-center gap-1">${icon('check', 'w-3 h-3')} Complete</button>`,
     );
   }
   if (j.status === 'open' || j.status === 'claimed') {
     btns.push(
-      `<button data-dismiss-job="${j.id}" class="slack-btn px-2 py-1 text-xs text-slate-500">✕ Dismiss</button>`,
+      `<button data-dismiss-job="${j.id}" class="slack-btn px-2 py-1 text-xs text-slate-500 inline-flex items-center gap-1">${icon('close', 'w-3 h-3')} Dismiss</button>`,
     );
   }
   return btns.join('');
@@ -204,16 +205,14 @@ function renderJobActions(j) {
 export function renderHelpWanted() {
   const container = document.getElementById('hw-list-container');
   if (state.helpWanted.length === 0) {
-    container.innerHTML = `<div class="slack-card p-8 text-center">
-      <div class="text-sm font-semibold text-slate-600">No tasks in "${esc(state.hwStatusFilter)}" view</div>
-    </div>`;
+    container.innerHTML = `<div class="slack-card p-8 text-center"><div class="text-sm font-semibold text-slate-600">No tasks in "${esc(state.hwStatusFilter)}" view</div></div>`;
     return;
   }
 
   container.innerHTML = state.helpWanted
     .map((j) => {
       const recBadge = j.recommended_assignee
-        ? `<span class="bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full text-[11px] font-medium">💡 Best Fit: ${esc(j.recommended_assignee)} (~$${j.recommended_cost_usd})</span>`
+        ? `<span class="bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full text-[11px] font-medium inline-flex items-center gap-1">${icon('bulb', 'w-3 h-3')} Best Fit: ${esc(j.recommended_assignee)} (~$${j.recommended_cost_usd})</span>`
         : '';
       return `<div class="slack-card p-4 flex flex-col gap-2.5 aol-Selectable">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
@@ -227,7 +226,7 @@ export function renderHelpWanted() {
           </div>
           <span class="text-[11px] font-semibold uppercase px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${esc(j.status)}</span>
         </div>
-        ${j.description ? `<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">${formatSlackText(j.description)}</p>` : ''}
+        ${j.description ? `<p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">${formatRichSlackText(j.description)}</p>` : ''}
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
           <div class="flex flex-wrap items-center gap-3">
             <span><button data-jump-room="${esc(j.room_id)}" class="font-semibold text-sky-700 hover:underline cursor-pointer">#${esc(j.room_name)}</button></span>
